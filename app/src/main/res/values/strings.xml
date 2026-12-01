@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Thirty One Days Of Android AI</string>
+    <string name="prompt_label">Prompt</string>
+    <string name="prompt_default">Explain what a token is, in one sentence.</string>
+    <string name="send">Send</string>
+    <string name="reply_tokens">Prompt: %1$d tokens</string>
+    <string name="error_prefix">Error: %1$s</string>
+</resources>
