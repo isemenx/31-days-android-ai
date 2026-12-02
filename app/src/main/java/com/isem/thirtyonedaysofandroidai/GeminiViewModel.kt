@@ -2,9 +2,6 @@ package com.isem.thirtyonedaysofandroidai
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.firebase.Firebase
-import com.google.firebase.ai.ai
-import com.google.firebase.ai.type.GenerativeBackend
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,11 +22,11 @@ data class GeminiUiState(
     val error: String? = null,
 )
 
-class GeminiViewModel : ViewModel() {
-
-    // Created once per ViewModel. The Gemini API key lives in Firebase, not in the app.
-    private val model = Firebase.ai(backend = GenerativeBackend.googleAI())
-        .generativeModel(MODEL_NAME)
+// All parameters have defaults, so the JVM also gets the no-arg constructor that viewModel() needs.
+class GeminiViewModel(
+    private val client: GeminiClient = FirebaseGeminiClient(MODEL_NAME),
+    private val timeSource: TimeSource = TimeSource.Monotonic,
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(GeminiUiState())
     val uiState: StateFlow<GeminiUiState> = _uiState.asStateFlow()
@@ -43,14 +40,14 @@ class GeminiViewModel : ViewModel() {
         streamJob = viewModelScope.launch {
             try {
                 // Separate request, so it runs before the timer and does not inflate TTFT.
-                val tokens = model.countTokens(prompt).totalTokens
+                val tokens = client.countTokens(prompt)
                 _uiState.update { it.copy(promptTokens = tokens) }
 
-                val start = TimeSource.Monotonic.markNow()
-                model.generateContentStream(prompt).collect { chunk ->
+                val start = timeSource.markNow()
+                client.generateContentStream(prompt).collect { text ->
                     _uiState.update {
                         it.copy(
-                            reply = it.reply.orEmpty() + chunk.text.orEmpty(),
+                            reply = it.reply.orEmpty() + text,
                             ttft = it.ttft ?: start.elapsedNow(),
                         )
                     }
