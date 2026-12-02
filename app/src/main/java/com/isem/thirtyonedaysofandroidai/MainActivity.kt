@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -33,6 +34,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.isem.thirtyonedaysofandroidai.ui.theme.ThirtyOneDaysOfAndroidAITheme
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.DurationUnit
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,13 +58,19 @@ fun GeminiRoot(
     viewModel: GeminiViewModel = viewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    GeminiScreen(state = state, onSend = viewModel::send, modifier = modifier)
+    GeminiScreen(
+        state = state,
+        onSend = viewModel::send,
+        onCancel = viewModel::cancel,
+        modifier = modifier,
+    )
 }
 
 @Composable
 fun GeminiScreen(
     state: GeminiUiState,
     onSend: (String) -> Unit,
+    onCancel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val defaultPrompt = stringResource(R.string.prompt_default)
@@ -88,11 +98,14 @@ fun GeminiScreen(
         ) {
             Button(
                 onClick = { onSend(prompt) },
-                enabled = prompt.isNotBlank() && !state.isLoading,
+                enabled = prompt.isNotBlank() && !state.isStreaming,
             ) {
                 Text(stringResource(R.string.send))
             }
-            if (state.isLoading) {
+            if (state.isStreaming) {
+                OutlinedButton(onClick = onCancel) {
+                    Text(stringResource(R.string.stop))
+                }
                 CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
             }
         }
@@ -104,7 +117,7 @@ fun GeminiScreen(
             )
         }
 
-        state.reply?.let { reply ->
+        if (state.promptTokens != null || state.reply != null) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 state.promptTokens?.let { tokens ->
                     Text(
@@ -113,9 +126,36 @@ fun GeminiScreen(
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
-                Text(text = reply, style = MaterialTheme.typography.bodyLarge)
+                state.reply?.let { reply ->
+                    Text(text = reply, style = MaterialTheme.typography.bodyLarge)
+                }
+                metricsText(state)?.let { metrics ->
+                    Text(
+                        text = metrics,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
+    }
+}
+
+/** "TTFT: 420 ms · Total: 2.8 s" once done, "TTFT: 420 ms" while streaming. */
+@Composable
+private fun metricsText(state: GeminiUiState): String? {
+    val ttftMs = state.ttft?.inWholeMilliseconds
+    return when {
+        ttftMs != null && state.total != null -> stringResource(
+            R.string.metrics_full,
+            ttftMs,
+            state.total.toDouble(DurationUnit.SECONDS),
+        )
+        ttftMs != null && !state.cancelled -> stringResource(R.string.metrics_ttft, ttftMs)
+        ttftMs != null -> stringResource(R.string.metrics_ttft, ttftMs) +
+            " · " + stringResource(R.string.cancelled)
+        state.cancelled -> stringResource(R.string.cancelled)
+        else -> null
     }
 }
 
@@ -127,16 +167,45 @@ private fun GeminiScreenReplyPreview() {
             state = GeminiUiState(
                 reply = "A token is a small chunk of text, often a word or part of a word, that a language model reads and writes.",
                 promptTokens = 10,
+                ttft = 420.milliseconds,
+                total = 2.8.seconds,
             ),
             onSend = {},
+            onCancel = {},
         )
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-private fun GeminiScreenLoadingPreview() {
+private fun GeminiScreenStreamingPreview() {
     ThirtyOneDaysOfAndroidAITheme {
-        GeminiScreen(state = GeminiUiState(isLoading = true), onSend = {})
+        GeminiScreen(
+            state = GeminiUiState(
+                isStreaming = true,
+                reply = "A token is a small chunk",
+                promptTokens = 10,
+                ttft = 420.milliseconds,
+            ),
+            onSend = {},
+            onCancel = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun GeminiScreenCancelledPreview() {
+    ThirtyOneDaysOfAndroidAITheme {
+        GeminiScreen(
+            state = GeminiUiState(
+                reply = "A token is a small chunk of text, often",
+                promptTokens = 10,
+                ttft = 420.milliseconds,
+                cancelled = true,
+            ),
+            onSend = {},
+            onCancel = {},
+        )
     }
 }

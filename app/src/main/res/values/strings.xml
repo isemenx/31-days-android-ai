@@ -5,4 +5,8 @@
     <string name="send">Send</string>
     <string name="reply_tokens">Prompt: %1$d tokens</string>
     <string name="error_prefix">Error: %1$s</string>
+    <string name="stop">Stop</string>
+    <string name="metrics_ttft">TTFT: %1$d ms</string>
+    <string name="metrics_full">TTFT: %1$d ms · Total: %2$.1f s</string>
+    <string name="cancelled">Cancelled</string>
 </resources>
