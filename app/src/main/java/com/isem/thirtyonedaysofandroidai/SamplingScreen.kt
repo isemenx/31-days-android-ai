@@ -3,13 +3,11 @@ package com.isem.thirtyonedaysofandroidai
 import android.content.res.Configuration
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -43,15 +41,19 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.isem.thirtyonedaysofandroidai.ui.theme.ThirtyOneDaysOfAndroidAITheme
 import kotlin.math.roundToInt
+import kotlin.random.Random
 
 @Composable
 fun SamplingRoot(
@@ -186,11 +188,9 @@ private fun ControlsCard(
     modifier: Modifier = Modifier,
 ) {
     SectionCard(title = stringResource(R.string.controls_title), modifier = modifier) {
-        // One row of presets; it scrolls sideways instead of wrapping onto a second line.
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        // One row when the presets fit; on narrow screens or with a large font they wrap
+        // instead of hiding past the edge.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SamplingPreset.entries.forEach { preset ->
                 FilterChip(
                     selected = state.activePreset == preset,
@@ -253,11 +253,8 @@ private fun LabeledSlider(
     steps: Int,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.width(96.dp)) {
+    val labels = @Composable { labelModifier: Modifier ->
+        Column(modifier = labelModifier) {
             Text(text = label, style = MaterialTheme.typography.labelLarge)
             Text(
                 text = valueText,
@@ -265,18 +262,30 @@ private fun LabeledSlider(
                 color = MaterialTheme.colorScheme.primary,
             )
         }
+    }
+    val slider = @Composable { sliderModifier: Modifier ->
         Slider(
             value = value,
             onValueChange = onValueChange,
             valueRange = range,
             steps = steps,
-            modifier = Modifier
-                .weight(1f)
-                .semantics {
-                    contentDescription = label
-                    stateDescription = "$valueText, $rangeText"
-                },
+            modifier = sliderModifier.semantics {
+                contentDescription = label
+                stateDescription = "$valueText, $rangeText"
+            },
         )
+    }
+    if (isLargeFont()) {
+        // The label goes above the slider, so the slider keeps the full width.
+        Column(modifier = modifier.fillMaxWidth()) {
+            labels(Modifier)
+            slider(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            labels(Modifier.width(96.dp.scaledLike(MaterialTheme.typography.labelLarge)))
+            slider(Modifier.weight(1f))
+        }
     }
 }
 
@@ -296,7 +305,7 @@ private fun DistributionCard(bars: List<WordBar>, modifier: Modifier = Modifier)
 
 /**
  * A word, a bar as wide as its chance, and the percentage. Words cut by Top-K / Top-P are
- * greyed out and struck through, so the cut does not rely on colour alone.
+ * greyed out and struck through, so the cut does not rely on color alone.
  */
 @Composable
 private fun WordBarRow(bar: WordBar, modifier: Modifier = Modifier) {
@@ -311,23 +320,18 @@ private fun WordBarRow(bar: WordBar, modifier: Modifier = Modifier) {
         stringResource(R.string.bar_cut_description, bar.word, percent)
     }
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .semantics(mergeDescendants = true) { contentDescription = description },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    val word = @Composable { wordModifier: Modifier ->
         Text(
             text = bar.word,
             color = textColor,
             style = MaterialTheme.typography.bodyMedium,
             textDecoration = if (bar.kept) null else TextDecoration.LineThrough,
-            modifier = Modifier.width(88.dp),
+            modifier = wordModifier,
         )
+    }
+    val track = @Composable { trackModifier: Modifier ->
         Box(
-            modifier = Modifier
-                .weight(1f)
+            modifier = trackModifier
                 .height(8.dp)
                 .background(colors.surfaceContainerHighest, RoundedCornerShape(4.dp)),
         ) {
@@ -338,14 +342,58 @@ private fun WordBarRow(bar: WordBar, modifier: Modifier = Modifier) {
                     .background(fillColor, RoundedCornerShape(4.dp)),
             )
         }
+    }
+    val percentLabel = @Composable { percentModifier: Modifier ->
         Text(
             text = percent,
             color = textColor,
             style = MaterialTheme.typography.labelMedium,
             textAlign = TextAlign.End,
-            modifier = Modifier.width(52.dp),
+            modifier = percentModifier,
         )
     }
+    val rowModifier = modifier
+        .fillMaxWidth()
+        .semantics(mergeDescendants = true) { contentDescription = description }
+
+    if (isLargeFont()) {
+        // Word and percentage on one line, the bar under them at full width.
+        Column(modifier = rowModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                word(Modifier.weight(1f))
+                percentLabel(Modifier)
+            }
+            track(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(
+            modifier = rowModifier,
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            word(Modifier.width(88.dp.scaledLike(MaterialTheme.typography.bodyMedium)))
+            track(Modifier.weight(1f))
+            percentLabel(Modifier.width(52.dp.scaledLike(MaterialTheme.typography.labelMedium)))
+        }
+    }
+}
+
+/**
+ * From 1.5x font size a label and its slider or bar no longer fit side by side on a phone,
+ * so they stack instead.
+ */
+@Composable
+private fun isLargeFont(): Boolean = LocalDensity.current.fontScale >= 1.5f
+
+/**
+ * Widens a text column by as much as [style]'s text grows with the system font, so a larger
+ * font does not break "Temperature" or "everywhere" in the middle of the word. The factor
+ * comes from the style's own size, so it follows Android 14+ non-linear font scaling.
+ */
+@Composable
+private fun Dp.scaledLike(style: TextStyle): Dp {
+    val fontSize = style.fontSize
+    return this * with(LocalDensity.current) { fontSize.toDp().value / fontSize.value }
 }
 
 /** "15.7%", or "<0.1%" for a chance that is not zero but would round to 0.0%. */
@@ -358,7 +406,6 @@ private fun percentText(probability: Double): String =
     }
 
 /** The "Pick 20 words" button sits in the heading; the counts wrap onto as many lines as they need. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ResultsCard(
     picks: List<Pair<String, Int>>?,
@@ -467,3 +514,32 @@ private fun SamplingScreenDarkPreview() = PreviewScreen(previewState)
 @Preview(showBackground = true, widthDp = 840, heightDp = 600)
 @Composable
 private fun SamplingScreenWidePreview() = PreviewScreen(previewState)
+
+/** State with real bars from the ViewModel, so these previews show the same numbers as the app. */
+private fun viewModelState(preset: SamplingPreset? = null, pick: Boolean = false): SamplingUiState =
+    SamplingViewModel(Random(seed = 3)).run {
+        preset?.let(::applyPreset)
+        if (pick) pickWords()
+        uiState.value
+    }
+
+@Preview(showBackground = true, heightDp = 800)
+@Composable
+private fun SamplingScreenInitialPreview() = PreviewScreen(viewModelState())
+
+@Preview(showBackground = true, heightDp = 800)
+@Composable
+private fun SamplingScreenFactsPreview() =
+    PreviewScreen(viewModelState(SamplingPreset.Facts, pick = true))
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 800)
+@Composable
+private fun SamplingScreenNarrowPreview() = PreviewScreen(previewState)
+
+@Preview(showBackground = true, heightDp = 800, fontScale = 1.3f)
+@Composable
+private fun SamplingScreenLargeFontPreview() = PreviewScreen(previewState)
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 1000, fontScale = 2f)
+@Composable
+private fun SamplingScreenHugeFontNarrowPreview() = PreviewScreen(previewState)
