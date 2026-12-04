@@ -54,7 +54,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Two tabs: the Gemini chat (Days 1–2) and the sampling playground (Day 3). */
+/** Tabs: the Gemini chat (Days 1–2), the sampling playground (Day 3) and Roast My Code (Day 4). */
 @Composable
 fun AppScreens() {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
@@ -73,11 +73,17 @@ fun AppScreens() {
                     onClick = { selectedTab = 1 },
                     text = { Text(stringResource(R.string.tab_sampling)) },
                 )
+                Tab(
+                    selected = selectedTab == 2,
+                    onClick = { selectedTab = 2 },
+                    text = { Text(stringResource(R.string.tab_roast)) },
+                )
             }
             tabStateHolder.SaveableStateProvider(key = selectedTab) {
                 when (selectedTab) {
                     0 -> GeminiRoot()
-                    else -> SamplingRoot()
+                    1 -> SamplingRoot()
+                    else -> RoastRoot()
                 }
             }
         }

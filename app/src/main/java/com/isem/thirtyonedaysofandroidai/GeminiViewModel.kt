@@ -70,10 +70,10 @@ class GeminiViewModel(
         _uiState.update { it.copy(isStreaming = false, cancelled = true) }
     }
 
-    private companion object {
+    companion object {
         // Flash-Lite model from https://firebase.google.com/docs/ai-logic/models.
         // gemini-2.5-flash (from the Day 1 task) is no longer available to new projects;
         // gemini-3.8-flash was returning "high demand" / "Deadline expired" on 2026-12-01.
-        const val MODEL_NAME = "gemini-3.5-flash-lite"
+        internal const val MODEL_NAME = "gemini-3.5-flash-lite"
     }
 }

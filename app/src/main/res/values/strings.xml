@@ -34,4 +34,17 @@
     <string name="picks_empty">Tap Pick 20 words to draw with these settings.</string>
     <string name="picks_settings_changed">Settings changed. Tap Pick 20 words to draw again.</string>
     <string name="pick_word_times">"%1$s × "</string>
+    <string name="tab_roast">Roast</string>
+    <string name="roast_code_label">Your Kotlin code</string>
+    <string name="roast_me">Roast me</string>
+    <string name="style_plain">Plain</string>
+    <string name="style_persona">Persona</string>
+    <string name="style_examples">Persona + examples</string>
+    <string name="roast_plain_reply">The reply did not follow Roast / Fix / Score, so here it is as is:</string>
+    <string name="roast_fix_label">Fix</string>
+    <string name="roast_out_of_ten">/10</string>
+    <string name="roast_score_description">Score %1$d out of 10</string>
+    <string name="roast_footer">Roasted by my own AI app · #31DaysOfAndroidAI</string>
+    <string name="roast_share">Share</string>
+    <string name="roast_share_title">Share your Roast Card</string>
 </resources>
