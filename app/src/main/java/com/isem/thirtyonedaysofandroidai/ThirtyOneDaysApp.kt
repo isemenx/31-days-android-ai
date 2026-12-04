@@ -3,13 +3,21 @@ package com.isem.thirtyonedaysofandroidai
 import android.app.Application
 import com.google.firebase.Firebase
 import com.google.firebase.appcheck.appCheck
+import com.isem.thirtyonedaysofandroidai.data.appCheckProviderFactory
+import com.isem.thirtyonedaysofandroidai.di.appModules
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.startKoin
 
 class ThirtyOneDaysApp : Application() {
     override fun onCreate() {
         super.onCreate()
         // Must run before the first Firebase AI Logic request.
         // Debug builds use the debug provider, release builds use Play Integrity
-        // (see src/debug and src/release AppCheckProvider.kt).
+        // (see data/AppCheckProvider.kt in src/debug and src/release).
         Firebase.appCheck.installAppCheckProviderFactory(appCheckProviderFactory())
+        startKoin {
+            androidContext(this@ThirtyOneDaysApp)
+            modules(appModules)
+        }
     }
 }
