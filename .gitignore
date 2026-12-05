@@ -16,5 +16,7 @@ local.properties
 .claude/settings.local.json
 /.idea/deploymentTargetSelector.xml
 /.idea/deviceManager.xml
+/.idea/androidTestResultsUserPreferences.xml
 /.idea/appInsightsSettings.xml
 /screenshots/
+/promts/
