@@ -25,7 +25,7 @@ android preview render ".?:app" --fqn=com.isem.thirtyonedaysofandroidai.presenta
 
 There is no lint/ktlint/detekt configuration.
 
-`androidTest` holds `RoastFormatEval`, which calls the real model (Day 4 "5 snippets × 2 styles" test) and logs to logcat tag `RoastEval`. Don't run it with `connectedDebugAndroidTest`: that uninstalls the app afterwards, which deletes the registered App Check debug token. Install both APKs and run it with `am instrument` instead:
+`androidTest` holds `RoastFormatEval`, which calls the real model (Day 4 "5 snippets × 2 styles" test) and logs to logcat tag `RoastEval`, and `ChatMemoryDemo` (Day 5 "See the SDK remember", logcat tag `ChatMemory`; run it with `-e class com.isem.thirtyonedaysofandroidai.data.ChatMemoryDemo`). Don't run it with `connectedDebugAndroidTest`: that uninstalls the app afterwards, which deletes the registered App Check debug token. Install both APKs and run it with `am instrument` instead:
 
 ```bash
 ./gradlew :app:installDebug :app:installDebugAndroidTest
@@ -36,19 +36,21 @@ adb logcat -d -s RoastEval:V -v raw
 ## Architecture
 
 - **Package by layer (Clean Architecture).** Under `com.isem.thirtyonedaysofandroidai`:
-  - `domain/`: pure Kotlin, no Android or Firebase imports (`GeminiClient`, `GeminiClientFactory`, `Style`, `Sampler`, `RoastParser`);
-  - `data/`: Firebase implementations (`FirebaseGeminiClient`, `Prompts.kt`, `MODEL_NAME`, `AppCheckProvider` in the debug/release source sets);
-  - `presentation/`: `MainActivity`, one subpackage per screen (`gemini/`, `sampling/`, `roast/`) and `theme/`;
+  - `domain/`: pure Kotlin, no Android or Firebase imports (`GeminiClient`, `GeminiClientFactory`, `Style`, `Sampler`, `RoastParser`, `Interview.kt` with `InterviewChat`/`Memory`/`Usage`, `ScorecardParser`);
+  - `data/`: Firebase implementations (`FirebaseGeminiClient`, `Prompts.kt`, `MODEL_NAME`, the course's `Interview.kt`, `FirebaseInterviewChat`, `AppCheckProvider` in the debug/release source sets);
+  - `presentation/`: `MainActivity`, one subpackage per screen (`gemini/`, `sampling/`, `roast/`, `interview/`), `components/` (shared design-system composables), `share/` (`recordInto` + `shareImage`) and `theme/`;
   - `di/`: Koin modules (`dataModule`, `presentationModule`, `appModules`).
 
   Dependencies point inwards: `presentation` and `data` import `domain`, never each other; only `di` and `ThirtyOneDaysApp` see both.
-- **Tabs.** `MainActivity.AppScreens()` holds a `PrimaryTabRow` and switches between root composables (`GeminiRoot` for Days 1–2, `SamplingRoot` for Day 3, `RoastRoot` for Day 4). Each tab is wrapped in `rememberSaveableStateHolder().SaveableStateProvider(key = selectedTab)` so its `rememberSaveable` state (typed prompt, scroll) survives switching tabs. New days add a tab here.
+- **Tabs.** `MainActivity.AppScreens()` holds a `PrimaryTabRow` and switches between root composables (`GeminiRoot` for Days 1–2, `SamplingRoot` for Day 3, `RoastRoot` for Day 4, `InterviewRoot` for Day 5). Each tab is wrapped in `rememberSaveableStateHolder().SaveableStateProvider(key = selectedTab)` so its `rememberSaveable` state (typed prompt, scroll) survives switching tabs. New days add a tab here.
 - **Root/Screen split.** `XxxRoot` gets the ViewModel via `koinViewModel()` and collects `uiState` with `collectAsStateWithLifecycle`. `XxxScreen` is stateless (state + lambdas), which is what the `@Preview`s and tests target.
 - **Koin.** `ThirtyOneDaysApp.onCreate` calls `startKoin` after installing App Check. `di/AppModules.kt` binds `GeminiClient` and `GeminiClientFactory` to Firebase implementations and declares the ViewModels. ViewModels take domain interfaces with no Firebase defaults; unit tests construct them directly with fakes (`FakeGeminiClient`, a lambda `GeminiClientFactory`, `TestTimeSource`, seeded `Random`) and don't start Koin. State is a single `MutableStateFlow<XxxUiState>` data class.
 - **Gemini via Firebase AI Logic.** `GeminiClient` is the narrow interface the app needs (`countTokens`, `generateContentStream`); `FirebaseGeminiClient` uses `Firebase.ai(GenerativeBackend.googleAI())`. The Gemini API key lives in Firebase, not in the app. The model name is `MODEL_NAME` in `data/FirebaseGeminiClient.kt`. Token counting runs before the timer starts so it doesn't inflate TTFT.
 - **App Check.** `ThirtyOneDaysApp.onCreate` installs `appCheckProviderFactory()`, which is defined per build type: `src/debug/.../data/AppCheckProvider.kt` (debug provider, prints a debug token to logcat that must be registered in the Firebase console) and `src/release/.../data/AppCheckProvider.kt` (Play Integrity). The debug token is a secret: never echo it in output or commit it.
 - **Sampling playground (Day 3).** `Sampler.kt` holds pure functions over a fixed map of made-up logits (`scores`): `probabilities` (softmax with temperature) and `shortlist` (Top-K then Top-P, renormalised). `SamplingViewModel` turns them into `WordBar`s and draws picks with the injected `Random`; `SamplingPreset` values must sit on the slider steps. `SamplingScreen` adapts to wide windows (two columns) and to large system fonts (`fontScale >= 1.5` stacks labels above sliders/bars; fixed label widths scale per text style via `Dp.scaledLike`).
 - **Roast My Code (Day 4).** `Prompts.kt` holds the persona, few-shot examples and `modelFor(Style)`; the system instruction is fixed at model creation, so `RoastViewModel` asks the injected `GeminiClientFactory` for one `GeminiClient` per `Style` and caches it. `parseRoast` reads the `Roast:` / `Fix:` / `Score:` lines and returns null when anything is missing, so the screen falls back to the plain reply. `RoastCard` is recorded into a `rememberGraphicsLayer()` and shared as a PNG from `cacheDir/roasts` through the `FileProvider` declared in the manifest (`res/xml/file_paths.xml`).
+- **Mock Interviewer (Day 5).** `data/Interview.kt` (from the course) keeps the chat history itself and builds a fresh `startChat(visible)` per request, so `Memory.FULL` / `Memory.LAST_3` decide what the model sees; `FirebaseInterviewChat` adapts it to the domain `InterviewChat`. `InterviewViewModel` numbers the answers ("Answer N of 5: …"), calls `remember()` only after a successful reply, and asks answer 5 twice (FULL and LAST_3) without remembering either; both go through `parseScorecard`. Every request adds its `Usage` to the token meter (`Usage.usd` uses the Dec 2026 paid-tier price). Screens switch on the `InterviewStep` sealed interface; the scorecard is shared from `cacheDir/interviews`.
+- **Theme.** One "notebook" palette (paper `#FBF7EE`, ink `#073042`, green `#157447`, blue `#2747D4`, rust `#B3541E`) in light and dark for the whole app; dynamic colour is off. The Roast Card stays dark on purpose.
 
 ## Tests
 
@@ -57,6 +59,7 @@ JUnit 5 (`useJUnitPlatform()`), AssertK assertions, `kotlinx-coroutines-test` wi
 ## Repo conventions
 
 - UI strings live in `res/values/strings.xml`; composables use `stringResource`.
+- Use the shared components in `presentation/components/AppComponents.kt` (`PrimaryButton`, `SecondaryButton`, `AppCard`, `AppChip`, `AppTextField`, `SendIconButton`) instead of raw Material buttons, cards, chips and text fields, so every tab keeps the Day 5 design: 16dp corners on buttons, cards and fields, round chips, white cards with thin borders. The design reference is `screenshots/Day_5-UI_design.svg` (gitignored).
 - Versions are managed in `gradle/libs.versions.toml` (Compose BOM, Firebase BOM, Koin BOM, JUnit BOM).
 - `screenshots/` is gitignored scratch space for emulator captures.
 - There is no git remote; work is committed to `main` and not pushed.

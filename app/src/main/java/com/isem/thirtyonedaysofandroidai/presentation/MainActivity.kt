@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.isem.thirtyonedaysofandroidai.R
 import com.isem.thirtyonedaysofandroidai.presentation.gemini.GeminiRoot
+import com.isem.thirtyonedaysofandroidai.presentation.interview.InterviewRoot
 import com.isem.thirtyonedaysofandroidai.presentation.roast.RoastRoot
 import com.isem.thirtyonedaysofandroidai.presentation.sampling.SamplingRoot
 import com.isem.thirtyonedaysofandroidai.presentation.theme.ThirtyOneDaysOfAndroidAITheme
@@ -37,7 +38,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Tabs: the Gemini chat (Days 1–2), the sampling playground (Day 3) and Roast My Code (Day 4). */
+/** Tabs: the Gemini chat (Days 1–2), the sampling playground (Day 3), Roast My Code (Day 4) and Mock Interviewer (Day 5). */
 @Composable
 fun AppScreens() {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
@@ -61,12 +62,18 @@ fun AppScreens() {
                     onClick = { selectedTab = 2 },
                     text = { Text(stringResource(R.string.tab_roast)) },
                 )
+                Tab(
+                    selected = selectedTab == 3,
+                    onClick = { selectedTab = 3 },
+                    text = { Text(stringResource(R.string.tab_interview)) },
+                )
             }
             tabStateHolder.SaveableStateProvider(key = selectedTab) {
                 when (selectedTab) {
                     0 -> GeminiRoot()
                     1 -> SamplingRoot()
-                    else -> RoastRoot()
+                    2 -> RoastRoot()
+                    else -> InterviewRoot()
                 }
             }
         }

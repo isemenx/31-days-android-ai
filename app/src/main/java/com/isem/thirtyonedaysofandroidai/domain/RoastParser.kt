@@ -46,7 +46,8 @@ fun parseRoast(reply: String): RoastResult? {
     return RoastResult(roast, fix, score)
 }
 
-private fun readScore(text: String): Int? {
+/** The first "n/10" (or else the first number) in [text], if it is 0–10. */
+internal fun readScore(text: String): Int? {
     val number = (outOfTen.find(text) ?: leadingNumber.find(text))?.groupValues?.get(1)?.toIntOrNull()
     return number?.takeIf { it in 0..10 }
 }

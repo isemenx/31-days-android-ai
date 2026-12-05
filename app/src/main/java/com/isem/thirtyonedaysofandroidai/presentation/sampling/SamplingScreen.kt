@@ -19,10 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -51,6 +47,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.isem.thirtyonedaysofandroidai.R
+import com.isem.thirtyonedaysofandroidai.presentation.components.AppCard
+import com.isem.thirtyonedaysofandroidai.presentation.components.AppChip
+import com.isem.thirtyonedaysofandroidai.presentation.components.PrimaryButton
 import com.isem.thirtyonedaysofandroidai.presentation.theme.ThirtyOneDaysOfAndroidAITheme
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.roundToInt
@@ -117,7 +116,7 @@ fun SamplingScreen(
 
 private val CardGap = 8.dp
 
-/** A rounded surfaceContainer block with a titleMedium heading; [action] sits at the heading's end. */
+/** A white [AppCard] with a titleMedium heading; [action] sits at the heading's end. */
 @Composable
 private fun SectionCard(
     title: String,
@@ -125,15 +124,8 @@ private fun SectionCard(
     action: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
+    AppCard(modifier = modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = title,
@@ -193,10 +185,10 @@ private fun ControlsCard(
         // instead of hiding past the edge.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SamplingPreset.entries.forEach { preset ->
-                FilterChip(
+                AppChip(
                     selected = state.activePreset == preset,
                     onClick = { onPresetClick(preset) },
-                    label = { Text(stringResource(preset.labelRes)) },
+                    label = stringResource(preset.labelRes),
                 )
             }
         }
@@ -418,7 +410,7 @@ private fun ResultsCard(
         title = stringResource(R.string.results_title),
         modifier = modifier,
         action = {
-            Button(onClick = onPickClick) { Text(stringResource(R.string.pick_words)) }
+            PrimaryButton(onClick = onPickClick, minHeight = 48.dp) { Text(stringResource(R.string.pick_words)) }
         },
     ) {
         // At least one chip row tall, so the empty hint and a single row of chips match.
@@ -485,7 +477,7 @@ private val previewState = SamplingUiState(
 
 @Composable
 private fun PreviewScreen(state: SamplingUiState) {
-    ThirtyOneDaysOfAndroidAITheme(dynamicColor = false) {
+    ThirtyOneDaysOfAndroidAITheme {
         Surface {
             SamplingScreen(
                 state = state,

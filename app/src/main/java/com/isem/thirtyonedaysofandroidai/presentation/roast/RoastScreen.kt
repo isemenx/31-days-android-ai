@@ -1,10 +1,5 @@
 package com.isem.thirtyonedaysofandroidai.presentation.roast
 
-import android.content.ClipData
-import android.content.Context
-import android.content.Intent
-import android.graphics.Bitmap
-import android.os.Build
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -15,20 +10,14 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,11 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.layer.GraphicsLayer
-import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -59,17 +44,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.isem.thirtyonedaysofandroidai.R
+import com.isem.thirtyonedaysofandroidai.presentation.components.AppChip
+import com.isem.thirtyonedaysofandroidai.presentation.components.AppTextField
+import com.isem.thirtyonedaysofandroidai.presentation.components.PrimaryButton
+import com.isem.thirtyonedaysofandroidai.presentation.components.SecondaryButton
 import com.isem.thirtyonedaysofandroidai.domain.RoastResult
 import com.isem.thirtyonedaysofandroidai.domain.Style
+import com.isem.thirtyonedaysofandroidai.presentation.share.recordInto
+import com.isem.thirtyonedaysofandroidai.presentation.share.shareImage
 import com.isem.thirtyonedaysofandroidai.presentation.theme.ThirtyOneDaysOfAndroidAITheme
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.koin.compose.viewmodel.koinViewModel
-import java.io.File
 import kotlin.math.roundToInt
 
 // The victim from the Day 4 task.
@@ -118,10 +105,10 @@ fun RoastScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        OutlinedTextField(
+        AppTextField(
             value = code,
             onValueChange = { code = it },
-            label = { Text(stringResource(R.string.roast_code_label)) },
+            label = stringResource(R.string.roast_code_label),
             textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
             modifier = Modifier.fillMaxWidth(),
             minLines = 5,
@@ -129,10 +116,10 @@ fun RoastScreen(
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Style.entries.forEach { style ->
-                FilterChip(
+                AppChip(
                     selected = state.style == style,
                     onClick = { onStyleChange(style) },
-                    label = { Text(stringResource(style.labelRes)) },
+                    label = stringResource(style.labelRes),
                     enabled = !state.isStreaming,
                 )
             }
@@ -143,21 +130,19 @@ fun RoastScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                OutlinedButton(onClick = onCancel) { Text(stringResource(R.string.stop)) }
+                SecondaryButton(onClick = onCancel) { Text(stringResource(R.string.stop)) }
                 CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
             }
         } else {
-            Button(
+            PrimaryButton(
                 onClick = {
                     shareError = null
                     onRoast(code)
                 },
                 enabled = code.isNotBlank(),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp),
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(stringResource(R.string.roast_me), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.roast_me))
             }
         }
 
@@ -173,16 +158,13 @@ fun RoastScreen(
             RoastCard(
                 code = state.code,
                 result = card,
-                modifier = Modifier.drawWithContent {
-                    // Records the card into a layer, so Share can turn just the card into an image.
-                    cardLayer.record { this@drawWithContent.drawContent() }
-                    drawLayer(cardLayer)
-                },
+                // Records the card into a layer, so Share can turn just the card into an image.
+                modifier = Modifier.recordInto(cardLayer),
             )
-            FilledTonalButton(
+            PrimaryButton(
                 onClick = {
                     scope.launch {
-                        shareError = runCatching { shareCard(context, cardLayer, shareTitle) }
+                        shareError = runCatching { shareImage(context, cardLayer, "roasts", "roast.png", shareTitle) }
                             .exceptionOrNull()
                             ?.let { it.message ?: it.toString() }
                     }
@@ -320,32 +302,6 @@ private fun CountingScore(score: Int) {
             modifier = Modifier.padding(start = 4.dp, bottom = 14.dp),
         )
     }
-}
-
-/** Saves the recorded card as a PNG in the cache folder and opens the share sheet. */
-private suspend fun shareCard(context: Context, layer: GraphicsLayer, title: String) {
-    val bitmap = layer.toImageBitmap().asAndroidBitmap()
-    val file = withContext(Dispatchers.IO) {
-        // A hardware bitmap can't always be compressed, so copy it into a software one first.
-        val isHardware = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-            bitmap.config == Bitmap.Config.HARDWARE
-        val software = if (isHardware) {
-            bitmap.copy(Bitmap.Config.ARGB_8888, false)
-        } else {
-            bitmap
-        }
-        File(context.cacheDir, "roasts").apply { mkdirs() }
-            .resolve("roast.png")
-            .also { file -> file.outputStream().use { software.compress(Bitmap.CompressFormat.PNG, 100, it) } }
-    }
-    val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-    val send = Intent(Intent.ACTION_SEND).apply {
-        type = "image/png"
-        putExtra(Intent.EXTRA_STREAM, uri)
-        clipData = ClipData.newRawUri(null, uri)
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
-    context.startActivity(Intent.createChooser(send, title))
 }
 
 private val previewResult = RoastResult(

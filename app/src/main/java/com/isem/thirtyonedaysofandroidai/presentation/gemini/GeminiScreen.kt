@@ -10,11 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,6 +25,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.isem.thirtyonedaysofandroidai.R
+import com.isem.thirtyonedaysofandroidai.presentation.components.AppTextField
+import com.isem.thirtyonedaysofandroidai.presentation.components.PrimaryButton
+import com.isem.thirtyonedaysofandroidai.presentation.components.SecondaryButton
 import com.isem.thirtyonedaysofandroidai.presentation.theme.ThirtyOneDaysOfAndroidAITheme
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Duration.Companion.milliseconds
@@ -66,10 +66,10 @@ fun GeminiScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        OutlinedTextField(
+        AppTextField(
             value = prompt,
             onValueChange = { prompt = it },
-            label = { Text(stringResource(R.string.prompt_label)) },
+            label = stringResource(R.string.prompt_label),
             modifier = Modifier.fillMaxWidth(),
             minLines = 2,
         )
@@ -78,14 +78,14 @@ fun GeminiScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Button(
+            PrimaryButton(
                 onClick = { onSend(prompt) },
                 enabled = prompt.isNotBlank() && !state.isStreaming,
             ) {
                 Text(stringResource(R.string.send))
             }
             if (state.isStreaming) {
-                OutlinedButton(onClick = onCancel) {
+                SecondaryButton(onClick = onCancel) {
                     Text(stringResource(R.string.stop))
                 }
                 CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)

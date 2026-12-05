@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Shared Roast Cards are written to cacheDir/roasts (see RoastScreen.shareCard). -->
+<!-- Shared images are written to these cache folders (see presentation/share/ShareImage.kt). -->
 <paths>
     <cache-path name="roasts" path="roasts/" />
+    <cache-path name="interviews" path="interviews/" />
 </paths>
