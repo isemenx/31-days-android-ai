@@ -80,6 +80,7 @@
     <string name="input_tokens">%1$,d input tokens</string>
     <string name="interview_footer">Interviewed by my own AI app · #31DaysOfAndroidAI</string>
     <string name="interview_share_title">Share your scorecard</string>
+    <string name="interview_empty_reply">The interviewer sent an empty reply. Try again.</string>
     <string name="new_interview">New interview</string>
     <plurals name="meter_description">
         <item quantity="one">%1$d request so far</item>

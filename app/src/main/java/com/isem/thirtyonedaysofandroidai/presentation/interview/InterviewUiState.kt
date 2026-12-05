@@ -20,6 +20,15 @@ data class ChatMessage(val fromInterviewer: Boolean, val text: String)
 /** One final request: its reply, the parsed scorecard (null if the format was off) and its cost. */
 data class FinalReport(val reply: String, val scorecard: Scorecard?, val usage: Usage)
 
+/** Why the last request failed. The screen turns it into text. */
+sealed interface InterviewError {
+    /** The request threw; [message] is the exception's own text. */
+    data class Failure(val message: String) : InterviewError
+
+    /** The model answered with no text, or only a copied "Answer N of 5:" label. */
+    data object EmptyReply : InterviewError
+}
+
 data class InterviewUiState(
     val step: InterviewStep = InterviewStep.Setup,
     val topic: Topic = Topic.COMPOSE,
@@ -30,7 +39,7 @@ data class InterviewUiState(
     /** The answer being typed. Kept on an error, so Retry can send it again. */
     val draft: String = "",
     val isWaiting: Boolean = false,
-    val error: String? = null,
+    val error: InterviewError? = null,
     /** One entry per request, in order; drives the token meter. */
     val requests: List<Usage> = emptyList(),
     /** The scorecard written with the full history. */

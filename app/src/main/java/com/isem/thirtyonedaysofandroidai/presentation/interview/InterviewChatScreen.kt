@@ -10,6 +10,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -23,6 +26,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -36,6 +40,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +63,7 @@ import com.isem.thirtyonedaysofandroidai.presentation.components.SendIconButton
 import com.isem.thirtyonedaysofandroidai.domain.INTERVIEW_QUESTIONS
 import com.isem.thirtyonedaysofandroidai.domain.Usage
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun InterviewChatScreen(
     state: InterviewUiState,
@@ -65,12 +72,13 @@ fun InterviewChatScreen(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val imeVisible = WindowInsets.isImeVisible
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             // Keeps the answer box and Send above the keyboard.
             .imePadding()
-            .padding(16.dp),
+            .padding(horizontal = 16.dp, vertical = if (imeVisible) 8.dp else 16.dp),
     ) {
         // A short, wide window (a phone in landscape): the chat gets its own column, so it isn't
         // squeezed into the few lines left under the header and the answer box.
@@ -83,10 +91,19 @@ fun InterviewChatScreen(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    QuestionProgress(question = state.questionNumber)
-                    TokenMeter(requests = state.requests, totalTokens = state.totalTokens, totalUsd = state.totalUsd)
+                    if (imeVisible) {
+                        // With the keyboard open only a sliver of height is left: keep a one-line
+                        // title and the answer box, and give the rest to the chat.
+                        Text(
+                            text = stringResource(R.string.question_progress, state.questionNumber, INTERVIEW_QUESTIONS),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    } else {
+                        QuestionProgress(question = state.questionNumber)
+                        TokenMeter(requests = state.requests, totalTokens = state.totalTokens, totalUsd = state.totalUsd)
+                    }
                     ErrorRow(state.error, onRetry)
-                    AnswerRow(state, onDraftChange, onSend, maxLines = 3)
+                    AnswerRow(state, onDraftChange, onSend, maxLines = if (imeVisible) 2 else 3)
                 }
                 Messages(
                     messages = state.messages,
@@ -113,14 +130,18 @@ fun InterviewChatScreen(
 }
 
 @Composable
-private fun ErrorRow(error: String?, onRetry: () -> Unit) {
+private fun ErrorRow(error: InterviewError?, onRetry: () -> Unit) {
     if (error == null) return
+    val text = when (error) {
+        is InterviewError.Failure -> stringResource(R.string.error_prefix, error.message)
+        InterviewError.EmptyReply -> stringResource(R.string.interview_empty_reply)
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            text = stringResource(R.string.error_prefix, error),
+            text = text,
             color = MaterialTheme.colorScheme.error,
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f),
@@ -203,36 +224,64 @@ private fun TokenMeter(requests: List<Usage>, totalTokens: Int, totalUsd: Double
                 color = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.weight(1f),
             )
-            val maxInput = requests.maxOfOrNull { it.input }?.coerceAtLeast(1) ?: 1
-            // New bars are added on the right, so the meter grows from left to right. TalkBack
+            // At least MeterScaleTokens, so the first ~200-token bars start short and keep their height
+            // until a request grows past the scale.
+            val scale = maxOf(requests.maxOfOrNull { it.input } ?: 0, MeterScaleTokens)
+            // The bars sit left-aligned in a fixed-width slot, so old bars stay put and each new
+            // bar appears on the right (a wrap-content row would shift left as it grows). TalkBack
             // reads the summary text, then "N requests so far" for the bars.
             Row(
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(MeterBarGap),
                 verticalAlignment = Alignment.Bottom,
                 modifier = Modifier
                     .height(28.dp)
+                    // A minimum, not a fixed width: extra bars (a retried final pair) still show.
+                    .widthIn(min = MeterBarWidth * MeterMaxBars + MeterBarGap * (MeterMaxBars - 1))
                     .semantics { contentDescription = description },
             ) {
                 requests.forEach { usage ->
-                    MeterBar(fraction = usage.input.toFloat() / maxInput)
+                    MeterBar(fraction = usage.input.toFloat() / scale)
                 }
             }
         }
     }
 }
 
-/** A bar that grows to [fraction] of the meter's height when it first appears. */
+private val MeterBarWidth = 9.dp
+private val MeterBarGap = 4.dp
+
+/**
+ * Bars the slot is sized for: one request to start and one per answer 1–4. The full-memory
+ * request for answer 5 shows while the last-3 one runs (and again on each Retry if that one
+ * fails); those extra bars widen the row.
+ */
+private const val MeterMaxBars = INTERVIEW_QUESTIONS
+
+/** About the input of the last chat request with full memory; larger requests rescale the bars. */
+private const val MeterScaleTokens = 500
+
+/**
+ * A bar that grows to [fraction] of the meter's height when it first appears. Bars are sized
+ * against the largest request, so a bigger new request makes the old bars shorter: they jump to
+ * their new height at once, so only the new bar is ever animating.
+ */
 @Composable
 private fun MeterBar(fraction: Float) {
     val target = fraction.coerceIn(0.15f, 1f)
     val start = if (LocalInspectionMode.current) target else 0f
     val height = remember { Animatable(start) }
+    var grown by remember { mutableStateOf(start == target) }
     LaunchedEffect(target) {
-        height.animateTo(target, tween(500, easing = FastOutSlowInEasing))
+        if (grown) {
+            height.snapTo(target)
+        } else {
+            height.animateTo(target, tween(500, easing = FastOutSlowInEasing))
+            grown = true
+        }
     }
     Box(
         modifier = Modifier
-            .width(9.dp)
+            .width(MeterBarWidth)
             .fillMaxHeight(height.value.coerceIn(0.01f, 1f))
             .clip(RoundedCornerShape(2.dp))
             .background(MaterialTheme.colorScheme.secondary),
@@ -243,8 +292,10 @@ private fun MeterBar(fraction: Float) {
 private fun Messages(messages: List<ChatMessage>, isWaiting: Boolean, modifier: Modifier = Modifier) {
     val listState = rememberLazyListState()
     val count = messages.size + if (isWaiting) 1 else 0
-    // Follows the newest message.
-    LaunchedEffect(count) {
+    // Follows the newest message. Keyed on both values: a reply replaces the typing dots, so the
+    // item count alone stays the same. The top of the newest item goes to the top of the list,
+    // or the list stops at its end when the item is shorter than the screen.
+    LaunchedEffect(messages.size, isWaiting) {
         if (count > 0) listState.animateScrollToItem(count - 1)
     }
     LazyColumn(
@@ -375,4 +426,4 @@ private val previewWaiting = previewChat.copy(
     isWaiting = true,
 )
 
-private val previewFailed = previewChat.copy(error = "Something unexpected happened.")
+private val previewFailed = previewChat.copy(error = InterviewError.Failure("Something unexpected happened."))

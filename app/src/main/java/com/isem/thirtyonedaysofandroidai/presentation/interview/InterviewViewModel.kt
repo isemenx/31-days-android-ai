@@ -85,11 +85,17 @@ class InterviewViewModel(
         val chat = chat ?: return
         request {
             val reply = chat.ask(message, Memory.FULL)
+            val question = reply.text.withoutAnswerLabel()
+            if (question.isBlank()) {
+                // The tokens were spent, so the meter counts the request; then it fails like any error.
+                _uiState.update { it.copy(requests = it.requests + reply.usage) }
+                throw EmptyReplyException()
+            }
             // Only a successful reply goes into the history, so a failed request can't damage it.
             chat.remember(message, reply)
             _uiState.update {
                 it.copy(
-                    messages = it.messages + ChatMessage(fromInterviewer = true, text = reply.text.withoutAnswerLabel()),
+                    messages = it.messages + ChatMessage(fromInterviewer = true, text = question),
                     answered = if (answered) it.answered + 1 else it.answered,
                     requests = it.requests + reply.usage,
                 )
@@ -103,7 +109,12 @@ class InterviewViewModel(
         request {
             val full = chat.ask(message, Memory.FULL)
             _uiState.update { it.copy(requests = it.requests + full.usage) }
+            if (full.text.isBlank()) throw EmptyReplyException()
             val short = chat.ask(message, Memory.LAST_3)
+            if (short.text.isBlank()) {
+                _uiState.update { it.copy(requests = it.requests + short.usage) }
+                throw EmptyReplyException()
+            }
             _uiState.update {
                 it.copy(
                     step = InterviewStep.Scorecard,
@@ -131,7 +142,11 @@ class InterviewViewModel(
                 _uiState.update {
                     it.copy(
                         isWaiting = false,
-                        error = e.message ?: e.toString(),
+                        error = if (e is EmptyReplyException) {
+                            InterviewError.EmptyReply
+                        } else {
+                            InterviewError.Failure(e.message ?: e.toString())
+                        },
                         messages = if (pendingAnswer != null) it.messages.dropLast(1) else it.messages,
                         draft = pendingAnswer?.text ?: it.draft,
                     )
@@ -143,8 +158,15 @@ class InterviewViewModel(
     private fun Reply.toReport() = FinalReport(reply = text.trim(), scorecard = parseScorecard(text), usage = usage)
 }
 
-// The model sometimes copies the app's label and starts a question with "Answer 3 of 5:".
-private val answerLabel = Regex("""^\s*\**Answer \d+ of \d+:\**\s*""", RegexOption.IGNORE_CASE)
+/** The model answered with no text (or only a copied label). Becomes [InterviewError.EmptyReply], with Retry. */
+private class EmptyReplyException : Exception()
+
+// The model sometimes copies the app's label and starts a question with "Answer 3 of 5:", either
+// at the top or after a line of feedback. Only a label at the start of a line is removed.
+private val answerLabel = Regex(
+    """^[ \t]*\**Answer \d+ of \d+:\**[ \t]*""",
+    setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE),
+)
 
 /** The question as shown in the chat, without a copied "Answer N of 5:" label. */
 internal fun String.withoutAnswerLabel(): String = replace(answerLabel, "").trim()

@@ -123,11 +123,80 @@ class InterviewViewModelTest {
         answer("my answer")
 
         assertThat(chat.remembered.map { it.first }).containsExactly("I'm ready. Ask question 1.")
-        assertThat(state.error).isEqualTo("offline")
+        assertThat(state.error).isEqualTo(InterviewError.Failure("offline"))
         assertThat(state.draft).isEqualTo("my answer")
         assertThat(state.answered).isEqualTo(0)
         assertThat(state.messages.last().fromInterviewer).isTrue()
         assertThat(state.canSend).isFalse()
+    }
+
+    @Test
+    fun `an empty reply fails like an error, is not remembered and still counts on the meter`() {
+        viewModel.start()
+        chat.replies += Reply("  **Answer 2 of 5:**  ", Usage(300, 5))
+
+        answer("my answer")
+
+        assertThat(chat.remembered.map { it.first }).containsExactly("I'm ready. Ask question 1.")
+        assertThat(state.error).isEqualTo(InterviewError.EmptyReply)
+        assertThat(state.draft).isEqualTo("my answer")
+        assertThat(state.answered).isEqualTo(0)
+        assertThat(state.messages.last().text).isEqualTo("Next question?")
+        assertThat(state.requests.last()).isEqualTo(Usage(300, 5))
+
+        viewModel.retry()
+
+        assertThat(state.error).isNull()
+        assertThat(state.answered).isEqualTo(1)
+        assertThat(chat.remembered.last().first).isEqualTo("Answer 1 of 5: my answer")
+    }
+
+    @Test
+    fun `an empty first question fails and retry asks for it again`() {
+        chat.replies += Reply("", Usage(150, 0))
+
+        viewModel.start()
+
+        assertThat(state.error).isEqualTo(InterviewError.EmptyReply)
+        assertThat(state.messages).isEmpty()
+        assertThat(chat.remembered).isEmpty()
+        assertThat(state.requests).containsExactly(Usage(150, 0))
+
+        viewModel.retry()
+
+        assertThat(chat.asked.map { it.first })
+            .containsExactly("I'm ready. Ask question 1.", "I'm ready. Ask question 1.")
+        assertThat(state.error).isNull()
+        assertThat(state.messages.single().text).isEqualTo("Next question?")
+    }
+
+    @Test
+    fun `an empty full-memory final reply stops before the last-3 request`() {
+        viewModel.start()
+        repeat(4) { answer("A${it + 1}") }
+        chat.replies += Reply(" ", Usage(900, 0))
+
+        answer("A5")
+
+        assertThat(chat.asked.last()).isEqualTo("Answer 5 of 5: A5" to Memory.FULL)
+        assertThat(state.step).isEqualTo(InterviewStep.Chat)
+        assertThat(state.error).isEqualTo(InterviewError.EmptyReply)
+        assertThat(state.draft).isEqualTo("A5")
+        assertThat(state.requests.last()).isEqualTo(Usage(900, 0))
+    }
+
+    @Test
+    fun `an empty final reply shows an error instead of the scorecard`() {
+        viewModel.start()
+        repeat(4) { answer("A${it + 1}") }
+        chat.replies.addAll(listOf(Reply("Score: 7/10", Usage(900, 60)), Reply("", Usage(700, 0))))
+
+        answer("A5")
+
+        assertThat(state.step).isEqualTo(InterviewStep.Chat)
+        assertThat(state.error).isEqualTo(InterviewError.EmptyReply)
+        assertThat(state.draft).isEqualTo("A5")
+        assertThat(state.requests.takeLast(2)).containsExactly(Usage(900, 60), Usage(700, 0))
     }
 
     @Test
@@ -257,6 +326,15 @@ class InterviewViewModelTest {
         assertThat(state.messages.single().text).isEqualTo("How does Compose decide stability?")
         assertThat("**Answer 3 of 5:** Next?".withoutAnswerLabel()).isEqualTo("Next?")
         assertThat("Your Answer 2 of 5: was vague.".withoutAnswerLabel()).isEqualTo("Your Answer 2 of 5: was vague.")
+    }
+
+    @Test
+    fun `a label before the question, after a line of feedback, is removed`() {
+        val reply = "That misses SupervisorJob.\n\nAnswer 5 of 5: How does stateIn make a Flow hot?"
+
+        assertThat(reply.withoutAnswerLabel())
+            .isEqualTo("That misses SupervisorJob.\n\nHow does stateIn make a Flow hot?")
+        assertThat("Good.\n  **Answer 4 of 5:** Why?".withoutAnswerLabel()).isEqualTo("Good.\nWhy?")
     }
 
     @Test
