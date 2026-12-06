@@ -23,6 +23,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -81,6 +82,27 @@ fun SecondaryButton(
         modifier = modifier.heightIn(min = minHeight),
     ) {
         ProvideButtonText(content)
+    }
+}
+
+/** A quiet text-only action (e.g. "Report a wrong answer"): muted text, 16dp corners, 48dp tall. */
+@Composable
+fun TextLinkButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    TextButton(
+        onClick = onClick,
+        enabled = enabled,
+        shape = AppCornerShape,
+        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+        modifier = modifier.heightIn(min = 48.dp),
+    ) {
+        CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.labelLarge) {
+            content()
+        }
     }
 }
 

@@ -23,7 +23,7 @@ fun Modifier.recordInto(layer: GraphicsLayer): Modifier = drawWithContent {
 
 /**
  * Saves what [layer] recorded as `cacheDir/<folder>/<fileName>` and opens the share sheet.
- * [folder] must be a `cache-path` in res/xml/file_paths.xml.
+ * [folder] must be a `cache-path` in res/xml/file_paths.xml. [text] goes along as the caption.
  */
 suspend fun shareImage(
     context: Context,
@@ -31,6 +31,7 @@ suspend fun shareImage(
     folder: String,
     fileName: String,
     chooserTitle: String,
+    text: String? = null,
 ) {
     val bitmap = layer.toImageBitmap().asAndroidBitmap()
     val file = withContext(Dispatchers.IO) {
@@ -46,6 +47,7 @@ suspend fun shareImage(
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "image/png"
         putExtra(Intent.EXTRA_STREAM, uri)
+        if (text != null) putExtra(Intent.EXTRA_TEXT, text)
         clipData = ClipData.newRawUri(null, uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }

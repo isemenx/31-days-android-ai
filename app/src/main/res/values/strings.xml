@@ -86,4 +86,50 @@
         <item quantity="one">%1$d request so far</item>
         <item quantity="other">%1$d requests so far</item>
     </plurals>
+
+    <!-- AI Millionaire (Day 6) -->
+    <string name="tab_millionaire">Millionaire</string>
+    <string name="millionaire_title">AI Millionaire</string>
+    <string name="millionaire_subtitle">Pick any topic. The AI writes the questions.</string>
+    <string name="millionaire_topic_football">Football</string>
+    <string name="millionaire_topic_eurovision">Eurovision</string>
+    <string name="millionaire_topic_space">Space</string>
+    <string name="millionaire_topic_history">European history</string>
+    <string name="millionaire_topic_food">Food</string>
+    <string name="millionaire_topic_geography">Geography</string>
+    <string name="millionaire_own_topic">Or type your own</string>
+    <string name="millionaire_start">Start the game</string>
+    <string name="millionaire_loading">Writing your questions…</string>
+    <string name="millionaire_failed_checks">Those questions didn\'t pass our checks. Try again.</string>
+    <string name="millionaire_question_for">Question %1$d for</string>
+    <string name="millionaire_ladder_description">Question %1$d of %2$d</string>
+    <string name="millionaire_option_description">Option %1$s: %2$s</string>
+    <string name="millionaire_option_hidden">Option %1$s removed by 50:50</string>
+    <string name="millionaire_option_right">right answer</string>
+    <string name="millionaire_option_wrong">wrong answer</string>
+    <string name="millionaire_fifty_fifty">50:50</string>
+    <string name="millionaire_ask_ai">Ask the AI</string>
+    <string name="millionaire_asking">Asking the AI…</string>
+    <string name="millionaire_hint_label">AI hint</string>
+    <string name="millionaire_hint_failed">The AI couldn\'t give a hint: %1$s</string>
+    <string name="millionaire_report">Report a wrong answer</string>
+    <string name="millionaire_report_thanks">Thanks! We\'ll check this question.</string>
+    <string name="millionaire_right">Right!</string>
+    <string name="millionaire_wrong">Not this time.</string>
+    <string name="millionaire_next">Next question</string>
+    <string name="millionaire_see_result">See your prize</string>
+    <string name="millionaire_topic_line">Topic: %1$s</string>
+    <string name="millionaire_you_won">You won</string>
+    <string name="millionaire_won_it_all">All 10 right. You won it all!</string>
+    <string name="millionaire_missed">The one you missed</string>
+    <string name="millionaire_right_answer">Right answer</string>
+    <string name="millionaire_share">Share</string>
+    <string name="millionaire_play_again">Play again</string>
+    <string name="millionaire_share_title">Share your prize</string>
+    <string name="millionaire_card_brand">AI MILLIONAIRE</string>
+    <string name="millionaire_card_reached">I reached</string>
+    <string name="millionaire_card_beat_me">Can you beat me?</string>
+    <string name="millionaire_card_footer">Questions written by my own AI app · #31DaysOfAndroidAI</string>
+    <string name="millionaire_card_ladder">%1$d of %2$d questions right</string>
+    <string name="millionaire_share_text">I reached %1$s on my AI Millionaire 💰\nTopic: %2$s\nCan you beat me?\n#31DaysOfAndroidAI</string>
 </resources>
