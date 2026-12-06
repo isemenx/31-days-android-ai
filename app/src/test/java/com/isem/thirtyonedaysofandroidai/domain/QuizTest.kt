@@ -92,7 +92,12 @@ class QuizTest {
         val game = newGame("Food", source, Random(1)) { log += it }
         assertThat(game).isNotNull().hasSize(10)
         assertThat(source.topics).containsExactly("Food", "Food")
-        assertThat(log).containsExactly("Valid: 9 of 12", "Valid: 11 of 11")
+        assertThat(log).containsExactly(
+            "Valid: 9 of 12",
+            "Answers before shuffle: A=2 B=2 C=2 D=3",
+            "Valid: 11 of 11",
+            "Answers before shuffle: A=3 B=3 C=3 D=2",
+        )
     }
 
     @Test
@@ -103,7 +108,24 @@ class QuizTest {
         }
         val log = mutableListOf<String>()
         assertThat(newGame("Food", source, Random(1)) { log += it }).isNull()
-        assertThat(log).containsExactly("Valid: 0 of 0", "Valid: 9 of 9")
+        assertThat(log).containsExactly(
+            "Valid: 0 of 0",
+            "Answers before shuffle: A=0 B=0 C=0 D=0",
+            "Valid: 9 of 9",
+            "Answers before shuffle: A=3 B=2 C=2 D=2",
+        )
+    }
+
+    @Test
+    fun `answerPositions counts where the right answer sits and skips answers out of range`() {
+        val questions = listOf(
+            sampleQuestion(1, answer = 0),
+            sampleQuestion(2, answer = 0),
+            sampleQuestion(3, answer = 2),
+            sampleQuestion(4, answer = 3),
+            sampleQuestion(5).copy(answer = 7),
+        )
+        assertThat(questions.answerPositions()).isEqualTo("A=2 B=0 C=1 D=1")
     }
 
     @Test

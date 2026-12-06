@@ -51,10 +51,18 @@ suspend fun newGame(
         val all = source.questions(topic)
         val good = all.filter { it.isValid() }
         log("Valid: ${good.size} of ${all.size}")
+        log("Answers before shuffle: ${all.answerPositions()}")
         if (good.size >= QUESTIONS_PER_GAME) return good.take(QUESTIONS_PER_GAME).map { it.shuffled(random) }
     }
     return null
 }
+
+/**
+ * Where the model put the right answer, before [shuffled] moves it: "A=5 B=4 C=2 D=1".
+ * Answers outside 0..3 aren't counted. Measures how biased the model's positions are.
+ */
+fun List<Question>.answerPositions(): String =
+    "ABCD".mapIndexed { i, letter -> "$letter=${count { it.answer == i }}" }.joinToString(" ")
 
 val prizes = listOf(
     "€100", "€200", "€500", "€1,000", "€5,000",

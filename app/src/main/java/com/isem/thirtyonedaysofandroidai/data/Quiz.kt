@@ -75,6 +75,14 @@ class FirebaseQuizSource(private val model: GenerativeModel = quizModel()) : Qui
     override suspend fun questions(topic: String): List<Question> {
         val json = model.generateContent("Topic: $topic").text.orEmpty()
         return runCatching { parseQuiz(json) }
+            .onSuccess { questions ->
+                // Each question as the model wrote it, before the shuffle, so its facts can be checked.
+                questions.forEachIndexed { i, q ->
+                    val letter = "ABCD".getOrElse(q.answer) { '?' }
+                    val right = q.options.getOrElse(q.answer) { "?" }
+                    Log.d(QUIZ_TAG, "Q${i + 1} [$letter] ${q.question} -> $right. ${q.explanation}")
+                }
+            }
             .onFailure { Log.w(QUIZ_TAG, "Broken JSON: ${it.message}") }
             .getOrDefault(emptyList())
     }
