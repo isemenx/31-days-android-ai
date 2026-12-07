@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed icon: one colour, the eyes are holes in the head. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M26,72A28,24 0,0 1,82 72Z M40.2,63a2.8,2.8 0,1 0,5.6 0a2.8,2.8 0,1 0,-5.6 0Z M62.2,63a2.8,2.8 0,1 0,5.6 0a2.8,2.8 0,1 0,-5.6 0Z" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M33,56C35,48 44,44.5 54,44.5C64,44.5 73,48 75,56C70,52.5 64,51.5 58,52L54,53L50,52C44,51.5 38,52.5 33,56Z" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M41,46.5L41,36L67,36L67,46.5Q54,43.5 41,46.5Z M54,27L79,34L54,41L29,34Z" />
+    <path
+        android:pathData="M54,34L73,37.5L73,46"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="1.3" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M71.4,45L74.6,45L75.4,52L70.6,52Z" />
+</vector>
