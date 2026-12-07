@@ -78,4 +78,4 @@ Two project skills in `.claude/skills/` (local only, gitignored and not in the p
 - Versions are managed in `gradle/libs.versions.toml` (Compose BOM, Firebase BOM, Koin BOM, JUnit BOM).
 - `promts/` (gitignored) holds the course prompts, one folder per day like `screenshots/`: `promts/dayN/day-N-0-request.md` (the filled request) and `promts/dayN/day-N-k-<slug>.md` (the course text of step k, verbatim); `promts/day-template.md` stays at the top.
 - `screenshots/` is gitignored scratch space for emulator captures, one folder per day (`day3/` … `day7/`). What stays there is named `Day_N_…`: the videos (`Day_N_<Feature>.mp4`, `Day_N_<Feature>_linkedin.mp4`), the shared cards (`Day_6_Shared_card.png`, `Day_5_Scorecard_compose_mid.png`) and the design reference (`Day_N-UI_design.svg`).
-- There is no git remote; work is committed to `main` and not pushed.
+- Remote `origin` is the public GitHub repo `isemenx/31-days-android-ai`; work is committed to `main` and pushed only when asked. Keep secrets and local-only files out of it: `app/google-services.json`, `.claude/skills/`, `screenshots/` and `promts/` are gitignored.
