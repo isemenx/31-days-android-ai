@@ -20,6 +20,7 @@
 - [Як запустити](#як-запустити)
 - [Тести](#тести)
 - [Структура проєкту](#структура-проєкту)
+- [Ліцензія](#ліцензія)
 
 ## Що всередині
 
@@ -144,6 +145,10 @@ app/src/debug/     App Check debug provider, debug-перемикач назви
 app/src/release/   Play Integrity provider
 docs/images/       ілюстрації цього README
 ```
+
+## Ліцензія
+
+[MIT](LICENSE), крім коду, промтів і текстів, адаптованих з курсу [31 Days of Android AI](https://www.androidengineers.in/31-days-android-ai) від Android Engineers. У коді вони позначені «from the course» і належать авторам курсу.
 
 ---
 

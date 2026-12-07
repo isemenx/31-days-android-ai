@@ -20,6 +20,7 @@ My build for the free [**31 Days of Android AI**](https://www.androidengineers.i
 - [Run it yourself](#run-it-yourself)
 - [Tests](#tests)
 - [Project layout](#project-layout)
+- [License](#license)
 
 ## What's inside
 
@@ -144,6 +145,10 @@ app/src/debug/     App Check debug provider, debug-only model-name switch
 app/src/release/   Play Integrity provider
 docs/images/       the pictures in this README
 ```
+
+## License
+
+[MIT](LICENSE), except code, prompts and texts adapted from the [31 Days of Android AI](https://www.androidengineers.in/31-days-android-ai) course by Android Engineers. They are marked "from the course" in the source and remain their authors' property.
 
 ---
 
