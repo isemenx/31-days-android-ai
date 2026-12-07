@@ -148,7 +148,7 @@ docs/images/       the pictures in this README
 
 ## License
 
-[MIT](LICENSE), except code, prompts and texts adapted from the [31 Days of Android AI](https://www.androidengineers.in/31-days-android-ai) course by Android Engineers. They are marked "from the course" in the source and remain their authors' property.
+[MIT](LICENSE), except code, prompts and texts adapted from the [31 Days of Android AI](https://www.androidengineers.in/31-days-android-ai) course by Android Engineers. They are marked "from the course" in the source and remain their authors' property; see [NOTICE](NOTICE).
 
 ---
 

@@ -19,13 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Exception: code, prompts and texts adapted from the "31 Days of Android AI"
-course by Android Engineers (https://www.androidengineers.in/31-days-android-ai)
-are not covered by this license and remain the property of their authors.
-In the source they are marked "from the course" or "the course's"; they include
-data/Interview.kt, data/Quiz.kt, domain/Quiz.kt, the course parts of
-data/Safe.kt and domain/Safe.kt, and the course's error messages in
-res/values/strings.xml.

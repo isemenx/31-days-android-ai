@@ -148,7 +148,7 @@ docs/images/       ілюстрації цього README
 
 ## Ліцензія
 
-[MIT](LICENSE), крім коду, промтів і текстів, адаптованих з курсу [31 Days of Android AI](https://www.androidengineers.in/31-days-android-ai) від Android Engineers. У коді вони позначені «from the course» і належать авторам курсу.
+[MIT](LICENSE), крім коду, промтів і текстів, адаптованих з курсу [31 Days of Android AI](https://www.androidengineers.in/31-days-android-ai) від Android Engineers. У коді вони позначені «from the course» і належать авторам курсу; див. [NOTICE](NOTICE).
 
 ---
 

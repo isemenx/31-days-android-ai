@@ -1,0 +1,12 @@
+31 days Android + AI
+Copyright (c) 2026 Igor Semenov
+
+The code in this repository is licensed under the MIT License (see LICENSE).
+
+Exception: code, prompts and texts adapted from the "31 Days of Android AI"
+course by Android Engineers (https://www.androidengineers.in/31-days-android-ai)
+are not covered by this license and remain the property of their authors.
+In the source they are marked "from the course" or "the course's"; they include
+data/Interview.kt, data/Quiz.kt, domain/Quiz.kt, the course parts of
+data/Safe.kt and domain/Safe.kt, and the course's error messages in
+res/values/strings.xml.
