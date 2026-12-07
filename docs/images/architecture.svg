@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 490" width="1280" height="490" role="img" aria-labelledby="t d"><title id="t">Architecture</title><desc id="d">Presentation and data depend on domain; di wires them; data talks to Gemini through Firebase AI Logic with App Check.</desc>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#073042"/></marker></defs>
+<rect x="1" y="1" width="1278" height="488" rx="20" fill="#FBF7EE" stroke="#D7DBD0" stroke-width="2"/>
+<text x="40" y="58" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="26" font-weight="800" fill="#073042">Clean Architecture, package by layer</text>
+<text x="40" y="88" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" fill="#5C6458">Dependencies point inwards: presentation and data import domain, never each other.</text>
+<rect x="40" y="130" width="330" height="250" rx="16" fill="#FFFFFF" stroke="#2747D4" stroke-width="3"/>
+<rect x="40" y="130" width="330" height="44" rx="16" fill="#2747D4"/><rect x="40" y="158" width="330" height="16" fill="#2747D4"/>
+<text x="60" y="160" font-family="ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace" font-size="19" font-weight="700" fill="#FBF7EE">presentation/</text>
+<text x="60" y="206" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" fill="#073042">MainActivity · tab row</text>
+<text x="60" y="232" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" fill="#073042">XxxRoot → koinViewModel()</text>
+<text x="60" y="258" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" fill="#073042">XxxScreen: state + lambdas</text>
+<text x="60" y="284" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" fill="#073042">ErrorCard · RetryingText</text>
+<text x="60" y="310" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" fill="#073042">StateFlow&lt;XxxUiState&gt;</text>
+<text x="60" y="336" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" fill="#073042">Jetpack Compose · Material 3</text>
+<rect x="475" y="130" width="330" height="250" rx="16" fill="#FFFFFF" stroke="#157447" stroke-width="3"/>
+<rect x="475" y="130" width="330" height="44" rx="16" fill="#157447"/><rect x="475" y="158" width="330" height="16" fill="#157447"/>
+<text x="495" y="160" font-family="ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace" font-size="19" font-weight="700" fill="#FBF7EE">domain/</text>
+<text x="495" y="206" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" fill="#073042">Pure Kotlin, no Android</text>
+<text x="495" y="232" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" fill="#073042">GeminiClient · InterviewChat</text>
+<text x="495" y="258" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" fill="#073042">Sampler · RoastParser</text>
+<text x="495" y="284" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" fill="#073042">Quiz checks · newGame</text>
+<text x="495" y="310" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" fill="#073042">AiError · withRetry</text>
+<text x="495" y="336" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" fill="#073042">Connectivity</text>
+<rect x="910" y="130" width="330" height="250" rx="16" fill="#FFFFFF" stroke="#B3541E" stroke-width="3"/>
+<rect x="910" y="130" width="330" height="44" rx="16" fill="#B3541E"/><rect x="910" y="158" width="330" height="16" fill="#B3541E"/>
+<text x="930" y="160" font-family="ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace" font-size="19" font-weight="700" fill="#FBF7EE">data/</text>
+<text x="930" y="206" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" fill="#073042">FirebaseGeminiClient</text>
+<text x="930" y="232" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" fill="#073042">Prompts · Interview · Quiz</text>
+<text x="930" y="258" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" fill="#073042">toAiError · firebaseCall</text>
+<text x="930" y="284" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" fill="#073042">safeModel: 30 s timeout</text>
+<text x="930" y="310" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" fill="#073042">safety settings</text>
+<text x="930" y="336" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" fill="#073042">AppCheckProvider (debug/release)</text>
+<line x1="370" y1="255" x2="470" y2="255" stroke="#073042" stroke-width="3" marker-end="url(#ar)"/>
+<line x1="910" y1="255" x2="810" y2="255" stroke="#073042" stroke-width="3" marker-end="url(#ar)"/>
+<text x="420" y="243" text-anchor="middle" font-family="ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace" font-size="14" fill="#5C6458">imports</text><text x="860" y="243" text-anchor="middle" font-family="ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace" font-size="14" fill="#5C6458">implements</text>
+<rect x="40" y="410" width="840" height="44" rx="12" fill="#073042"/>
+<text x="64" y="439" font-family="ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace" font-size="17" font-weight="700" fill="#3DDC84">di/</text><text x="110" y="439" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" fill="#FBF7EE">Koin binds domain interfaces to Firebase code and declares ViewModels</text>
+<rect x="910" y="410" width="330" height="44" rx="12" fill="#FFFFFF" stroke="#B3541E" stroke-width="2"/><text x="1075" y="438" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#073042">Firebase AI Logic → Gemini · App Check</text>
+<line x1="1075" y1="383" x2="1075" y2="408" stroke="#B3541E" stroke-width="3" stroke-dasharray="4 5"/>
+</svg>

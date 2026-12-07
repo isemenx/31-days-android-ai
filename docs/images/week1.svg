@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 300" width="1280" height="300" role="img" aria-labelledby="t"><title id="t">Week 1 of 31: seven days, one AI chat app</title>
+<rect x="1" y="1" width="1278" height="298" rx="20" fill="#FBF7EE" stroke="#D7DBD0" stroke-width="2"/>
+<text x="40" y="58" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="26" font-weight="800" fill="#073042">Week 1 · Your first AI app</text>
+<text x="1240" y="58" text-anchor="end" font-family="ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace" font-size="16" fill="#5C6458">Weeks 2–4: on-device AI · agents · production AI engineer</text>
+<line x1="90" y1="128" x2="1188" y2="128" stroke="#073042" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
+<circle cx="90" cy="128" r="30" fill="#2747D4"/>
+<text x="90" y="138" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="28" font-weight="800" fill="#FBF7EE">1</text>
+<text x="90" y="196" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#073042">What an LLM</text>
+<text x="90" y="220" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#073042">really is</text>
+<text x="90" y="250" text-anchor="middle" font-family="ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace" font-size="14" fill="#2747D4">Tokens</text>
+<circle cx="273" cy="128" r="30" fill="#2747D4"/>
+<text x="273" y="138" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="28" font-weight="800" fill="#FBF7EE">2</text>
+<text x="273" y="196" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#073042">Make it stream</text>
+<text x="273" y="226" text-anchor="middle" font-family="ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace" font-size="14" fill="#2747D4">TTFT</text>
+<circle cx="456" cy="128" r="30" fill="#157447"/>
+<text x="456" y="138" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="28" font-weight="800" fill="#FBF7EE">3</text>
+<text x="456" y="196" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#073042">Control the</text>
+<text x="456" y="220" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#073042">randomness</text>
+<text x="456" y="250" text-anchor="middle" font-family="ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace" font-size="14" fill="#157447">Top-K · Top-P</text>
+<circle cx="639" cy="128" r="30" fill="#B3541E"/>
+<text x="639" y="138" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="28" font-weight="800" fill="#FBF7EE">4</text>
+<text x="639" y="196" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#073042">Steer the model</text>
+<text x="639" y="226" text-anchor="middle" font-family="ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace" font-size="14" fill="#B3541E">Few-shot</text>
+<circle cx="822" cy="128" r="30" fill="#2747D4"/>
+<text x="822" y="138" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="28" font-weight="800" fill="#FBF7EE">5</text>
+<text x="822" y="196" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#073042">Give your chat a</text>
+<text x="822" y="220" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#073042">memory</text>
+<text x="822" y="250" text-anchor="middle" font-family="ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace" font-size="14" fill="#2747D4">Multi-turn</text>
+<circle cx="1005" cy="128" r="30" fill="#8A6100"/>
+<text x="1005" y="138" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="28" font-weight="800" fill="#FBF7EE">6</text>
+<text x="1005" y="196" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#073042">Reliable output</text>
+<text x="1005" y="226" text-anchor="middle" font-family="ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace" font-size="14" fill="#8A6100">JSON schema</text>
+<circle cx="1188" cy="128" r="30" fill="#157447"/>
+<text x="1188" y="138" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="28" font-weight="800" fill="#FBF7EE">7</text>
+<text x="1188" y="196" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#073042">Production-safe,</text>
+<text x="1188" y="220" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="18" font-weight="700" fill="#073042">then ship</text>
+<text x="1188" y="250" text-anchor="middle" font-family="ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace" font-size="14" fill="#157447">Retries · App Check</text>
+<rect x="1150" y="76" width="76" height="22" rx="11" fill="#073042"/><text x="1188" y="92" text-anchor="middle" font-family="ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="#3DDC84">SHIP DAY</text>
+</svg>

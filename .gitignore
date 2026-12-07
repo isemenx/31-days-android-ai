@@ -20,3 +20,8 @@ local.properties
 /.idea/appInsightsSettings.xml
 /screenshots/
 /promts/
+
+# Firebase config (contains the API key); see app/google-services.json.example
+app/google-services.json
+# Local Claude Code skills, kept out of the public repo
+/.claude/skills/
