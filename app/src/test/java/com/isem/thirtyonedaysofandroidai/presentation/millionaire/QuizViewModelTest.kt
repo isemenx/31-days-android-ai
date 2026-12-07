@@ -1,5 +1,8 @@
 package com.isem.thirtyonedaysofandroidai.presentation.millionaire
 
+import com.isem.thirtyonedaysofandroidai.domain.FakeConnectivity
+import com.isem.thirtyonedaysofandroidai.domain.AiException
+import com.isem.thirtyonedaysofandroidai.domain.AiError
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.hasSize
@@ -31,6 +34,8 @@ class QuizViewModelTest {
 
     private val source = FakeQuizSource()
     private val hints = FakeHintClient()
+    private val network = FakeConnectivity()
+    private val main = UnconfinedTestDispatcher()
     private lateinit var viewModel: QuizViewModel
 
     private val state get() = viewModel.uiState.value
@@ -39,8 +44,8 @@ class QuizViewModelTest {
 
     @BeforeEach
     fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
-        viewModel = QuizViewModel(source, hints, Random(42))
+        Dispatchers.setMain(main)
+        viewModel = QuizViewModel(source, hints, network, Random(42))
     }
 
     @AfterEach
@@ -118,7 +123,7 @@ class QuizViewModelTest {
         source.replies += IOException("offline")
         viewModel.selectTopic("Space")
         viewModel.start()
-        assertThat(state.error).isEqualTo(QuizError.Failure("offline"))
+        assertThat(state.error).isEqualTo(QuizError.Ai(AiError.UNKNOWN))
 
         source.replies.add(sampleQuestions(12))
         viewModel.retry()
@@ -230,7 +235,7 @@ class QuizViewModelTest {
         startGame()
         hints.replies += IOException("timeout")
         viewModel.askAi()
-        assertThat(state.hintError).isEqualTo(QuizError.Failure("timeout"))
+        assertThat(state.hintError).isEqualTo(QuizError.Ai(AiError.UNKNOWN))
         assertThat(state.askAiUsed).isFalse()
 
         viewModel.askAi()
@@ -322,5 +327,42 @@ class QuizViewModelTest {
         assertThat(state.fiftyFiftyUsed).isFalse()
         assertThat(state.askAiUsed).isFalse()
         assertThat(state.hint).isNull()
+    }
+
+    @Test
+    fun `offline fails at once without asking for questions`() {
+        network.online = false
+        viewModel.selectTopic("Space")
+        viewModel.start()
+
+        assertThat(state.error).isEqualTo(QuizError.Ai(AiError.OFFLINE))
+        assertThat(state.isLoading).isFalse()
+        assertThat(source.topics).isEmpty()
+    }
+
+    @Test
+    fun `a busy server is tried again by itself before the game starts`() {
+        source.replies += AiException(AiError.SERVER_BUSY)
+        source.replies.add(sampleQuestions(12))
+        viewModel.selectTopic("Space")
+        viewModel.start()
+        assertThat(state.retrying).isEqualTo(AiError.SERVER_BUSY)
+
+        main.scheduler.advanceUntilIdle()
+
+        assertThat(state.step).isEqualTo(MillionaireStep.Playing)
+        assertThat(state.retrying).isNull()
+        assertThat(source.topics).containsExactly("Space", "Space")
+    }
+
+    @Test
+    fun `a blocked hint is not tried again and can be asked again`() {
+        startGame()
+        hints.replies += AiException(AiError.BLOCKED)
+        viewModel.askAi()
+
+        assertThat(state.hintError).isEqualTo(QuizError.Ai(AiError.BLOCKED))
+        assertThat(hints.asked).hasSize(1)
+        assertThat(state.askAiUsed).isFalse()
     }
 }

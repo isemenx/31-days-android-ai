@@ -1,5 +1,8 @@
 package com.isem.thirtyonedaysofandroidai.presentation.millionaire
 
+import com.isem.thirtyonedaysofandroidai.presentation.components.text
+import com.isem.thirtyonedaysofandroidai.presentation.components.RetryingText
+import com.isem.thirtyonedaysofandroidai.presentation.components.ErrorCard
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -104,7 +107,7 @@ fun QuestionScreen(
         } else {
             Lifelines(state = state, onFiftyFifty = onFiftyFifty, onAskAi = onAskAi)
         }
-        HintBlock(state = state)
+        HintBlock(state = state, onAskAi = onAskAi)
         if (state.isCurrentReported) {
             Text(
                 text = stringResource(R.string.millionaire_report_thanks),
@@ -214,7 +217,7 @@ private fun Lifelines(state: MillionaireUiState, onFiftyFifty: () -> Unit, onAsk
 }
 
 @Composable
-private fun HintBlock(state: MillionaireUiState) {
+private fun HintBlock(state: MillionaireUiState, onAskAi: () -> Unit) {
     val hint = state.hint
     val error = state.hintError
     when {
@@ -231,6 +234,12 @@ private fun HintBlock(state: MillionaireUiState) {
             )
             Text(text = hint, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 4.dp))
         }
+        state.isHintLoading && state.retrying != null -> RetryingText(state.retrying)
+        error is QuizError.Ai -> ErrorCard(
+            text = error.error.text(),
+            onRetry = onAskAi,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
         error != null -> Text(
             text = stringResource(
                 R.string.millionaire_hint_failed,

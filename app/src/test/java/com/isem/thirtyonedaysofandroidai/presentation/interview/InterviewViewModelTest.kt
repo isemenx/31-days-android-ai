@@ -1,6 +1,12 @@
 package com.isem.thirtyonedaysofandroidai.presentation.interview
 
+import kotlin.random.Random
+import com.isem.thirtyonedaysofandroidai.domain.InterviewChatFactory
+import com.isem.thirtyonedaysofandroidai.domain.FakeConnectivity
+import com.isem.thirtyonedaysofandroidai.domain.AiException
+import com.isem.thirtyonedaysofandroidai.domain.AiError
 import assertk.assertThat
+import assertk.assertions.hasSize
 import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
@@ -29,6 +35,8 @@ import java.io.IOException
 class InterviewViewModelTest {
 
     private val chat = FakeInterviewChat()
+    private val network = FakeConnectivity()
+    private val main = UnconfinedTestDispatcher()
     private val created = mutableListOf<Pair<String, String>>()
     private lateinit var viewModel: InterviewViewModel
 
@@ -39,11 +47,12 @@ class InterviewViewModelTest {
 
     @BeforeEach
     fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
-        viewModel = InterviewViewModel { topic, level ->
+        Dispatchers.setMain(main)
+        val factory = InterviewChatFactory { topic, level ->
             created += topic to level
             chat
         }
+        viewModel = InterviewViewModel(factory, network, Random(1))
     }
 
     @AfterEach
@@ -123,7 +132,7 @@ class InterviewViewModelTest {
         answer("my answer")
 
         assertThat(chat.remembered.map { it.first }).containsExactly("I'm ready. Ask question 1.")
-        assertThat(state.error).isEqualTo(InterviewError.Failure("offline"))
+        assertThat(state.error).isEqualTo(InterviewError.Ai(AiError.UNKNOWN))
         assertThat(state.draft).isEqualTo("my answer")
         assertThat(state.answered).isEqualTo(0)
         assertThat(state.messages.last().fromInterviewer).isTrue()
@@ -354,5 +363,33 @@ class InterviewViewModelTest {
         assertThat(state.step).isEqualTo(InterviewStep.Scorecard)
         // Every request that was really sent stays on the meter, the failed pair's FULL one too.
         assertThat(state.requests.size).isEqualTo(8)
+    }
+
+    @Test
+    fun `offline fails at once and puts the answer back`() {
+        viewModel.start()
+        network.online = false
+        val asked = chat.asked.size
+
+        answer("my answer")
+
+        assertThat(chat.asked.size).isEqualTo(asked)
+        assertThat(state.error).isEqualTo(InterviewError.Ai(AiError.OFFLINE))
+        assertThat(state.draft).isEqualTo("my answer")
+        assertThat(state.isWaiting).isFalse()
+    }
+
+    @Test
+    fun `a temporary error is tried again by itself`() {
+        chat.replies += AiException(AiError.QUOTA)
+        viewModel.start()
+        assertThat(state.retrying).isEqualTo(AiError.QUOTA)
+        assertThat(state.isWaiting).isTrue()
+
+        main.scheduler.advanceUntilIdle()
+
+        assertThat(state.retrying).isNull()
+        assertThat(state.error).isNull()
+        assertThat(state.messages).hasSize(1)
     }
 }

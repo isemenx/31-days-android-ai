@@ -14,7 +14,7 @@ class FirebaseInterviewChat(private val interview: Interview) : InterviewChat {
     private val responses = IdentityHashMap<Reply, GenerateContentResponse>()
 
     override suspend fun ask(message: String, memory: Memory): Reply {
-        val response = interview.ask(message, memory)
+        val response = firebaseCall { interview.ask(message, memory) }
         val reply = Reply(text = response.text.orEmpty(), usage = response.usage())
         synchronized(responses) { responses[reply] = response }
         return reply

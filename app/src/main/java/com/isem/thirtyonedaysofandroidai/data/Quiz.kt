@@ -1,10 +1,7 @@
 package com.isem.thirtyonedaysofandroidai.data
 
 import android.util.Log
-import com.google.firebase.Firebase
 import com.google.firebase.ai.GenerativeModel
-import com.google.firebase.ai.ai
-import com.google.firebase.ai.type.GenerativeBackend
 import com.google.firebase.ai.type.Schema
 import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
@@ -44,15 +41,13 @@ val quizMaster = """
 
 /** JSON output: every reply is JSON in exactly the [quizSchema] shape. */
 fun quizModel(): GenerativeModel =
-    Firebase.ai(backend = GenerativeBackend.googleAI())
-        .generativeModel(
-            modelName = MODEL_NAME,
-            systemInstruction = content { text(quizMaster) },
-            generationConfig = generationConfig {
-                responseMimeType = "application/json"
-                responseSchema = quizSchema
-            },
-        )
+    safeModel(
+        systemInstruction = content { text(quizMaster) },
+        generationConfig = generationConfig {
+            responseMimeType = "application/json"
+            responseSchema = quizSchema
+        },
+    )
 
 /** Reads the reply into Kotlin. Throws if the JSON is broken; [FirebaseQuizSource] catches it. */
 fun parseQuiz(json: String): List<Question> {
@@ -73,7 +68,8 @@ fun parseQuiz(json: String): List<Question> {
 /** [QuizSource] backed by [quizModel]. Broken JSON gives an empty list, so the game asks again. */
 class FirebaseQuizSource(private val model: GenerativeModel = quizModel()) : QuizSource {
     override suspend fun questions(topic: String): List<Question> {
-        val json = model.generateContent("Topic: $topic").text.orEmpty()
+        // A failed request is an AiException for the screen; only broken JSON becomes an empty list.
+        val json = firebaseCall { model.generateContent("Topic: $topic").text.orEmpty() }
         return runCatching { parseQuiz(json) }
             .onSuccess { questions ->
                 // Each question as the model wrote it, before the shuffle, so its facts can be checked.
@@ -102,11 +98,7 @@ private val quizHelper = """
 """.trimIndent()
 
 fun hintModel(): GenerativeModel =
-    Firebase.ai(backend = GenerativeBackend.googleAI())
-        .generativeModel(
-            modelName = MODEL_NAME,
-            systemInstruction = content { text(quizHelper) },
-        )
+    safeModel(systemInstruction = content { text(quizHelper) })
 
 /** [HintClient] backed by [hintModel]. Shows the model only the options still on screen. */
 class FirebaseHintClient(private val model: GenerativeModel = hintModel()) : HintClient {
@@ -118,6 +110,6 @@ class FirebaseHintClient(private val model: GenerativeModel = hintModel()) : Hin
             appendLine("Correct option (do not reveal it): ${question.options[question.answer]}")
             append("Give me a one-line hint.")
         }
-        return model.generateContent(prompt).text.orEmpty().trim()
+        return firebaseCall { model.generateContent(prompt).text.orEmpty().trim() }
     }
 }

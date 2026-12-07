@@ -1,5 +1,8 @@
 package com.isem.thirtyonedaysofandroidai.presentation.millionaire
 
+import com.isem.thirtyonedaysofandroidai.presentation.components.text
+import com.isem.thirtyonedaysofandroidai.presentation.components.RetryingText
+import com.isem.thirtyonedaysofandroidai.presentation.components.ErrorCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -80,18 +83,15 @@ fun TopicScreen(
                 maxLines = 2,
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             )
+            if (state.isLoading) RetryingText(state.retrying, Modifier.padding(top = 8.dp))
             if (state.error != null && !state.isLoading) {
-                Text(
+                ErrorCard(
                     text = state.error.text(),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.error,
+                    onRetry = onRetry,
                     modifier = Modifier
                         .padding(top = 8.dp)
                         .semantics { liveRegion = LiveRegionMode.Polite },
                 )
-                SecondaryButton(onClick = onRetry) {
-                    Text(stringResource(R.string.retry))
-                }
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -119,6 +119,7 @@ fun TopicScreen(
 @Composable
 internal fun QuizError.text(): String = when (this) {
     QuizError.FailedChecks -> stringResource(R.string.millionaire_failed_checks)
+    is QuizError.Ai -> error.text()
     is QuizError.Failure -> stringResource(R.string.error_prefix, message)
 }
 

@@ -1,5 +1,9 @@
 package com.isem.thirtyonedaysofandroidai.presentation.roast
 
+import kotlin.random.Random
+import com.isem.thirtyonedaysofandroidai.domain.GeminiClientFactory
+import com.isem.thirtyonedaysofandroidai.domain.FakeConnectivity
+import com.isem.thirtyonedaysofandroidai.domain.AiError
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
@@ -24,6 +28,7 @@ class RoastViewModelTest {
 
     private val clients = mutableMapOf<Style, FakeGeminiClient>()
     private val created = mutableListOf<Style>()
+    private val network = FakeConnectivity()
     private lateinit var viewModel: RoastViewModel
 
     private val state get() = viewModel.uiState.value
@@ -33,10 +38,11 @@ class RoastViewModelTest {
     @BeforeEach
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        viewModel = RoastViewModel { style ->
+        val factory = GeminiClientFactory { style ->
             created += style
             FakeGeminiClient().also { clients[style] = it }
         }
+        viewModel = RoastViewModel(factory, network, Random(1))
     }
 
     @AfterEach
@@ -110,7 +116,7 @@ class RoastViewModelTest {
         client(Style.EXAMPLES).fail(IllegalStateException("quota exceeded"))
 
         assertThat(state.isStreaming).isFalse()
-        assertThat(state.error).isEqualTo("quota exceeded")
+        assertThat(state.error).isEqualTo(AiError.UNKNOWN)
     }
 
     @Test
@@ -158,5 +164,22 @@ class RoastViewModelTest {
         assertThat(state.error).isNull()
         assertThat(state.card).isNull()
         assertThat(state.reply).isNull()
+    }
+
+    @Test
+    fun `offline shows the offline error and keeps the code for Retry`() {
+        network.online = false
+        viewModel.roast("val x = 1")
+        assertThat(state.error).isEqualTo(AiError.OFFLINE)
+        assertThat(created).isEmpty()
+
+        network.online = true
+        viewModel.retry()
+        client(Style.EXAMPLES).emit("Roast: fine.")
+        client(Style.EXAMPLES).complete()
+
+        assertThat(state.error).isNull()
+        assertThat(state.code).isEqualTo("val x = 1")
+        assertThat(state.reply).isEqualTo("Roast: fine.")
     }
 }

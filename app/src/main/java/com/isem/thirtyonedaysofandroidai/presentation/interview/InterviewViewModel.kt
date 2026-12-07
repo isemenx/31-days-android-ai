@@ -2,14 +2,18 @@ package com.isem.thirtyonedaysofandroidai.presentation.interview
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.isem.thirtyonedaysofandroidai.domain.AiError
+import com.isem.thirtyonedaysofandroidai.domain.Connectivity
 import com.isem.thirtyonedaysofandroidai.domain.INTERVIEW_QUESTIONS
 import com.isem.thirtyonedaysofandroidai.domain.InterviewChat
 import com.isem.thirtyonedaysofandroidai.domain.InterviewChatFactory
 import com.isem.thirtyonedaysofandroidai.domain.Memory
 import com.isem.thirtyonedaysofandroidai.domain.READY_MESSAGE
 import com.isem.thirtyonedaysofandroidai.domain.Reply
+import com.isem.thirtyonedaysofandroidai.domain.aiError
 import com.isem.thirtyonedaysofandroidai.domain.answerMessage
 import com.isem.thirtyonedaysofandroidai.domain.parseScorecard
+import com.isem.thirtyonedaysofandroidai.domain.withRetry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,6 +21,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.random.Random
 
 /**
  * Mock Interviewer (Day 5). The interview runs with the full history; the last answer is asked
@@ -25,6 +30,8 @@ import kotlinx.coroutines.launch
  */
 class InterviewViewModel(
     private val chatFactory: InterviewChatFactory,
+    private val connectivity: Connectivity,
+    private val random: Random = Random.Default,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(InterviewUiState())
@@ -84,7 +91,7 @@ class InterviewViewModel(
     private fun askNext(message: String, answered: Boolean = false) {
         val chat = chat ?: return
         request {
-            val reply = chat.ask(message, Memory.FULL)
+            val reply = ask(chat, message, Memory.FULL)
             val question = reply.text.withoutAnswerLabel()
             if (question.isBlank()) {
                 // The tokens were spent, so the meter counts the request; then it fails like any error.
@@ -107,10 +114,10 @@ class InterviewViewModel(
     private fun finish(message: String) {
         val chat = chat ?: return
         request {
-            val full = chat.ask(message, Memory.FULL)
+            val full = ask(chat, message, Memory.FULL)
             _uiState.update { it.copy(requests = it.requests + full.usage) }
             if (full.text.isBlank()) throw EmptyReplyException()
-            val short = chat.ask(message, Memory.LAST_3)
+            val short = ask(chat, message, Memory.LAST_3)
             if (short.text.isBlank()) {
                 _uiState.update { it.copy(requests = it.requests + short.usage) }
                 throw EmptyReplyException()
@@ -127,10 +134,21 @@ class InterviewViewModel(
         }
     }
 
+    /** One model request; temporary errors are tried again by themselves (up to 3 tries). */
+    private suspend fun ask(chat: InterviewChat, message: String, memory: Memory): Reply =
+        withRetry(random = random, onRetry = { error -> _uiState.update { it.copy(retrying = error) } }) {
+            chat.ask(message, memory)
+        }.also { _uiState.update { it.copy(retrying = null) } }
+
     /** Runs one step with Send disabled. On an error, the unsent answer goes back into the answer box. */
     private fun request(block: suspend () -> Unit) {
         val messagesBefore = _uiState.value.messages
         val pendingAnswer = messagesBefore.lastOrNull()?.takeIf { !it.fromInterviewer }
+        // Offline fails at once, without calling the model.
+        if (!connectivity.isOnline()) {
+            fail(InterviewError.Ai(AiError.OFFLINE), pendingAnswer)
+            return
+        }
         _uiState.update { it.copy(isWaiting = true, error = null) }
         job = viewModelScope.launch {
             try {
@@ -139,20 +157,19 @@ class InterviewViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.update {
-                    it.copy(
-                        isWaiting = false,
-                        error = if (e is EmptyReplyException) {
-                            InterviewError.EmptyReply
-                        } else {
-                            InterviewError.Failure(e.message ?: e.toString())
-                        },
-                        messages = if (pendingAnswer != null) it.messages.dropLast(1) else it.messages,
-                        draft = pendingAnswer?.text ?: it.draft,
-                    )
-                }
+                fail(if (e is EmptyReplyException) InterviewError.EmptyReply else InterviewError.Ai(e.aiError()), pendingAnswer)
             }
         }
+    }
+
+    private fun fail(error: InterviewError, pendingAnswer: ChatMessage?) = _uiState.update {
+        it.copy(
+            isWaiting = false,
+            retrying = null,
+            error = error,
+            messages = if (pendingAnswer != null) it.messages.dropLast(1) else it.messages,
+            draft = pendingAnswer?.text ?: it.draft,
+        )
     }
 
     private fun Reply.toReport() = FinalReport(reply = text.trim(), scorecard = parseScorecard(text), usage = usage)

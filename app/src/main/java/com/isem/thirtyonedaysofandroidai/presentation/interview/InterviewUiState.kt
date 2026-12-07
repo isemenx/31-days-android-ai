@@ -1,5 +1,6 @@
 package com.isem.thirtyonedaysofandroidai.presentation.interview
 
+import com.isem.thirtyonedaysofandroidai.domain.AiError
 import com.isem.thirtyonedaysofandroidai.domain.INTERVIEW_QUESTIONS
 import com.isem.thirtyonedaysofandroidai.domain.Scorecard
 import com.isem.thirtyonedaysofandroidai.domain.Usage
@@ -22,8 +23,8 @@ data class FinalReport(val reply: String, val scorecard: Scorecard?, val usage: 
 
 /** Why the last request failed. The screen turns it into text. */
 sealed interface InterviewError {
-    /** The request threw; [message] is the exception's own text. */
-    data class Failure(val message: String) : InterviewError
+    /** The request failed (offline, busy, blocked…); the screen shows the course's text for [error]. */
+    data class Ai(val error: AiError) : InterviewError
 
     /** The model answered with no text, or only a copied "Answer N of 5:" label. */
     data object EmptyReply : InterviewError
@@ -39,6 +40,8 @@ data class InterviewUiState(
     /** The answer being typed. Kept on an error, so Retry can send it again. */
     val draft: String = "",
     val isWaiting: Boolean = false,
+    /** Set while a temporary error waits for the next try ("Trying again…"). */
+    val retrying: AiError? = null,
     val error: InterviewError? = null,
     /** One entry per request, in order; drives the token meter. */
     val requests: List<Usage> = emptyList(),

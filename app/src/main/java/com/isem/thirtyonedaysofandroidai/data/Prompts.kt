@@ -1,9 +1,6 @@
 package com.isem.thirtyonedaysofandroidai.data
 
-import com.google.firebase.Firebase
 import com.google.firebase.ai.GenerativeModel
-import com.google.firebase.ai.ai
-import com.google.firebase.ai.type.GenerativeBackend
 import com.google.firebase.ai.type.content
 import com.isem.thirtyonedaysofandroidai.domain.Style
 
@@ -39,9 +36,5 @@ fun modelFor(style: Style): GenerativeModel {
         Style.PERSONA -> persona
         Style.EXAMPLES -> persona + "\n\n" + examples
     }
-    return Firebase.ai(backend = GenerativeBackend.googleAI())
-        .generativeModel(
-            modelName = MODEL_NAME,
-            systemInstruction = instruction?.let { content { text(it) } },
-        )
+    return safeModel(systemInstruction = instruction?.let { content { text(it) } })
 }

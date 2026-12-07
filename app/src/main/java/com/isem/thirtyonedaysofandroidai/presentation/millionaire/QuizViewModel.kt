@@ -2,11 +2,15 @@ package com.isem.thirtyonedaysofandroidai.presentation.millionaire
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.isem.thirtyonedaysofandroidai.domain.AiError
+import com.isem.thirtyonedaysofandroidai.domain.Connectivity
 import com.isem.thirtyonedaysofandroidai.domain.HintClient
 import com.isem.thirtyonedaysofandroidai.domain.QuizSource
+import com.isem.thirtyonedaysofandroidai.domain.aiError
 import com.isem.thirtyonedaysofandroidai.domain.fiftyFifty
 import com.isem.thirtyonedaysofandroidai.domain.newGame
 import com.isem.thirtyonedaysofandroidai.domain.revealedBy
+import com.isem.thirtyonedaysofandroidai.domain.withRetry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +27,7 @@ import kotlin.random.Random
 class QuizViewModel(
     private val source: QuizSource,
     private val hints: HintClient,
+    private val connectivity: Connectivity,
     private val random: Random = Random.Default,
     private val log: (String) -> Unit = {},
 ) : ViewModel() {
@@ -51,13 +56,23 @@ class QuizViewModel(
 
     private fun start(topic: String) {
         if (topic.isBlank() || _uiState.value.isLoading) return
+        // Offline fails at once, without calling the model.
+        if (!connectivity.isOnline()) {
+            _uiState.update { it.copy(error = QuizError.Ai(AiError.OFFLINE), topic = topic) }
+            return
+        }
         _uiState.update { it.copy(isLoading = true, error = null, topic = topic) }
         gameJob = viewModelScope.launch {
             try {
-                val questions = newGame(topic, source, random, log)
+                // Each request is tried again on a temporary error; newGame's own second try is for failed checks.
+                val safeSource = QuizSource { t ->
+                    withRetry(random = random, onRetry = ::showRetry) { source.questions(t) }
+                        .also { _uiState.update { it.copy(retrying = null) } }
+                }
+                val questions = newGame(topic, safeSource, random, log)
                 _uiState.update {
                     if (questions == null) {
-                        it.copy(isLoading = false, error = QuizError.FailedChecks)
+                        it.copy(isLoading = false, retrying = null, error = QuizError.FailedChecks)
                     } else {
                         MillionaireUiState(
                             step = MillionaireStep.Playing,
@@ -72,7 +87,7 @@ class QuizViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, error = QuizError.Failure(e.message ?: e.toString())) }
+                _uiState.update { it.copy(isLoading = false, retrying = null, error = QuizError.Ai(e.aiError())) }
             }
         }
     }
@@ -84,7 +99,7 @@ class QuizViewModel(
         if (state.step != MillionaireStep.Playing || state.isAnswered) return
         if (index !in question.options.indices || index in state.hidden) return
         hintJob?.cancel()
-        _uiState.update { it.copy(picked = index, isHintLoading = false) }
+        _uiState.update { it.copy(picked = index, isHintLoading = false, retrying = null) }
     }
 
     /** After an answer: up the ladder if right (the 10th wins it all), or the Result if wrong. */
@@ -120,28 +135,34 @@ class QuizViewModel(
         val state = _uiState.value
         val question = state.current ?: return
         if (state.askAiUsed || state.isHintLoading || state.isAnswered) return
+        if (!connectivity.isOnline()) {
+            _uiState.update { it.copy(hintError = QuizError.Ai(AiError.OFFLINE)) }
+            return
+        }
         _uiState.update { it.copy(isHintLoading = true, hintError = null) }
         val visible = question.options.indices.filterNot { it in state.hidden }
         hintJob = viewModelScope.launch {
             try {
-                val hint = hints.hint(question, visible)
+                val hint = withRetry(random = random, onRetry = ::showRetry) { hints.hint(question, visible) }
                 _uiState.update {
                     if (hint.isBlank()) {
-                        it.copy(isHintLoading = false, hintError = QuizError.Failure("The AI sent an empty hint."))
+                        it.copy(isHintLoading = false, retrying = null, hintError = QuizError.Failure("The AI sent an empty hint."))
                     } else if (question.revealedBy(hint)) {
                         // The instruction says not to, but the model sometimes does: check it in code.
-                        it.copy(isHintLoading = false, hintError = QuizError.Failure("The hint gave the answer away."))
+                        it.copy(isHintLoading = false, retrying = null, hintError = QuizError.Failure("The hint gave the answer away."))
                     } else {
-                        it.copy(isHintLoading = false, hint = hint, askAiUsed = true)
+                        it.copy(isHintLoading = false, retrying = null, hint = hint, askAiUsed = true)
                     }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.update { it.copy(isHintLoading = false, hintError = QuizError.Failure(e.message ?: e.toString())) }
+                _uiState.update { it.copy(isHintLoading = false, retrying = null, hintError = QuizError.Ai(e.aiError())) }
             }
         }
     }
+
+    private fun showRetry(error: AiError) = _uiState.update { it.copy(retrying = error) }
 
     /** Report a wrong answer: keeps the question and the topic in memory, once per question. */
     fun report() {

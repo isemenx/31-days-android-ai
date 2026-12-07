@@ -1,5 +1,8 @@
 package com.isem.thirtyonedaysofandroidai.presentation.roast
 
+import com.isem.thirtyonedaysofandroidai.presentation.components.text
+import com.isem.thirtyonedaysofandroidai.presentation.components.RetryingText
+import com.isem.thirtyonedaysofandroidai.presentation.components.ErrorCard
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -78,6 +81,7 @@ fun RoastRoot(
         onStyleChange = viewModel::setStyle,
         onRoast = viewModel::roast,
         onCancel = viewModel::cancel,
+        onRetry = viewModel::retry,
         modifier = modifier,
     )
 }
@@ -89,6 +93,7 @@ fun RoastScreen(
     onRoast: (String) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
+    onRetry: () -> Unit = {},
 ) {
     var code by rememberSaveable { mutableStateOf(sampleCode) }
     var shareError by remember { mutableStateOf<String?>(null) }
@@ -146,7 +151,9 @@ fun RoastScreen(
             }
         }
 
-        (state.error ?: shareError)?.let { error ->
+        RetryingText(state.retrying)
+        state.error?.let { error -> ErrorCard(text = error.text(), onRetry = onRetry) }
+        shareError?.let { error ->
             Text(
                 text = stringResource(R.string.error_prefix, error),
                 color = MaterialTheme.colorScheme.error,

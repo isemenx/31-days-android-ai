@@ -1,14 +1,20 @@
 <resources>
     <string name="app_name">Thirty One Days Of Android AI</string>
+
+    <!-- Day 1: first Gemini call (presentation/gemini). -->
     <string name="prompt_label">Prompt</string>
     <string name="prompt_default">Explain what a token is, in one sentence.</string>
     <string name="send">Send</string>
     <string name="reply_tokens">Prompt: %1$d tokens</string>
     <string name="error_prefix">Error: %1$s</string>
+
+    <!-- Day 2: streaming with TTFT and total time. -->
     <string name="stop">Stop</string>
     <string name="metrics_ttft">TTFT: %1$d ms</string>
     <string name="metrics_full">TTFT: %1$d ms · Total: %2$.1f s</string>
     <string name="cancelled">Cancelled</string>
+
+    <!-- Day 3: the tab row and the sampling playground (presentation/sampling). -->
     <string name="tab_gemini">Gemini</string>
     <string name="tab_sampling">Sampling</string>
     <string name="percent_value">%1$.1f%%</string>
@@ -34,6 +40,8 @@
     <string name="picks_empty">Tap Pick 20 words to draw with these settings.</string>
     <string name="picks_settings_changed">Settings changed. Tap Pick 20 words to draw again.</string>
     <string name="pick_word_times">"%1$s × "</string>
+
+    <!-- Day 4: Roast My Code (presentation/roast). -->
     <string name="tab_roast">Roast</string>
     <string name="roast_code_label">Your Kotlin code</string>
     <string name="roast_me">Roast me</string>
@@ -47,6 +55,8 @@
     <string name="roast_footer">Roasted by my own AI app · #31DaysOfAndroidAI</string>
     <string name="roast_share">Share</string>
     <string name="roast_share_title">Share your Roast Card</string>
+
+    <!-- Day 5: Mock Interviewer (presentation/interview). -->
     <string name="tab_interview">Interview</string>
     <string name="setup_title">Ready for your interview?</string>
     <string name="setup_subtitle">5 questions. About 10 minutes.</string>
@@ -87,7 +97,7 @@
         <item quantity="other">%1$d requests so far</item>
     </plurals>
 
-    <!-- AI Millionaire (Day 6) -->
+    <!-- Day 6: AI Millionaire (presentation/millionaire). -->
     <string name="tab_millionaire">Millionaire</string>
     <string name="millionaire_title">AI Millionaire</string>
     <string name="millionaire_subtitle">Pick any topic. The AI writes the questions.</string>
@@ -132,4 +142,18 @@
     <string name="millionaire_card_footer">Questions written by my own AI app · #31DaysOfAndroidAI</string>
     <string name="millionaire_card_ladder">%1$d of %2$d questions right</string>
     <string name="millionaire_share_text">I reached %1$s on my AI Millionaire 💰\nTopic: %2$s\nCan you beat me?\n#31DaysOfAndroidAI</string>
+
+    <!-- Day 7: the course's messages for each AiError (presentation/components/AiErrorText.kt). -->
+    <string name="ai_error_offline">No internet. Connect and tap Retry.</string>
+    <string name="ai_error_quota">Too many people are using this right now. Tap Retry.</string>
+    <string name="ai_error_server_busy">The AI is busy. Tap Retry.</string>
+    <string name="ai_error_timeout">This is taking too long. Check your internet.</string>
+    <string name="ai_error_blocked">That request was blocked. Try different words.</string>
+    <string name="ai_error_stopped">The AI stopped before finishing. Try again.</string>
+    <string name="ai_error_not_set_up">The app isn\'t set up correctly. Please update it.</string>
+    <string name="ai_error_unknown">Something went wrong. Tap Retry.</string>
+    <string name="ai_retrying_offline">No internet. Trying again…</string>
+    <string name="ai_retrying_quota">Too many people are using this right now. Trying again…</string>
+    <string name="ai_retrying_server_busy">The AI is busy. Trying again…</string>
+    <string name="ai_retrying_timeout">This is taking too long. Trying again…</string>
 </resources>

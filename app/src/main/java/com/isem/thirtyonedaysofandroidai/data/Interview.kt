@@ -1,11 +1,8 @@
 package com.isem.thirtyonedaysofandroidai.data
 
-import com.google.firebase.Firebase
 import com.google.firebase.ai.GenerativeModel
-import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.Content
 import com.google.firebase.ai.type.GenerateContentResponse
-import com.google.firebase.ai.type.GenerativeBackend
 import com.google.firebase.ai.type.content
 import com.isem.thirtyonedaysofandroidai.domain.Memory
 import com.isem.thirtyonedaysofandroidai.domain.Usage
@@ -29,11 +26,7 @@ fun interviewer(topic: String, level: String) = """
 """.trimIndent()
 
 fun modelFor(topic: String, level: String): GenerativeModel =
-    Firebase.ai(backend = GenerativeBackend.googleAI())
-        .generativeModel(
-            modelName = MODEL_NAME,
-            systemInstruction = content { text(interviewer(topic, level)) },
-        )
+    safeModel(systemInstruction = content { text(interviewer(topic, level)) })
 
 /**
  * Keeps the history itself, so the app decides what the model sees. One turn is two items:

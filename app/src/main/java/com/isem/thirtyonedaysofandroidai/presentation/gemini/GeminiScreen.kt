@@ -1,5 +1,8 @@
 package com.isem.thirtyonedaysofandroidai.presentation.gemini
 
+import com.isem.thirtyonedaysofandroidai.presentation.components.text
+import com.isem.thirtyonedaysofandroidai.presentation.components.RetryingText
+import com.isem.thirtyonedaysofandroidai.presentation.components.ErrorCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -44,6 +47,7 @@ fun GeminiRoot(
         state = state,
         onSend = viewModel::send,
         onCancel = viewModel::cancel,
+        onRetry = viewModel::retry,
         modifier = modifier,
     )
 }
@@ -54,6 +58,7 @@ fun GeminiScreen(
     onSend: (String) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
+    onRetry: () -> Unit = {},
 ) {
     val defaultPrompt = stringResource(R.string.prompt_default)
     var prompt by rememberSaveable { mutableStateOf(defaultPrompt) }
@@ -92,12 +97,8 @@ fun GeminiScreen(
             }
         }
 
-        state.error?.let { error ->
-            Text(
-                text = stringResource(R.string.error_prefix, error),
-                color = MaterialTheme.colorScheme.error,
-            )
-        }
+        RetryingText(state.retrying)
+        state.error?.let { error -> ErrorCard(text = error.text(), onRetry = onRetry) }
 
         if (state.promptTokens != null || state.reply != null) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

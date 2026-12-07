@@ -1,5 +1,9 @@
 package com.isem.thirtyonedaysofandroidai.presentation.interview
 
+import com.isem.thirtyonedaysofandroidai.presentation.components.RetryingText
+import com.isem.thirtyonedaysofandroidai.domain.AiError
+import com.isem.thirtyonedaysofandroidai.presentation.components.text
+import com.isem.thirtyonedaysofandroidai.presentation.components.ErrorCard
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -102,7 +106,8 @@ fun InterviewChatScreen(
                         QuestionProgress(question = state.questionNumber)
                         TokenMeter(requests = state.requests, totalTokens = state.totalTokens, totalUsd = state.totalUsd)
                     }
-                    ErrorRow(state.error, onRetry)
+                    RetryingText(state.retrying)
+                ErrorRow(state.error, onRetry)
                     AnswerRow(state, onDraftChange, onSend, maxLines = if (imeVisible) 2 else 3)
                 }
                 Messages(
@@ -122,6 +127,7 @@ fun InterviewChatScreen(
                     isWaiting = state.isWaiting,
                     modifier = Modifier.weight(1f),
                 )
+                RetryingText(state.retrying)
                 ErrorRow(state.error, onRetry)
                 AnswerRow(state, onDraftChange, onSend, maxLines = 5)
             }
@@ -133,23 +139,10 @@ fun InterviewChatScreen(
 private fun ErrorRow(error: InterviewError?, onRetry: () -> Unit) {
     if (error == null) return
     val text = when (error) {
-        is InterviewError.Failure -> stringResource(R.string.error_prefix, error.message)
+        is InterviewError.Ai -> error.error.text()
         InterviewError.EmptyReply -> stringResource(R.string.interview_empty_reply)
     }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(
-            text = text,
-            color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f),
-        )
-        SecondaryButton(onClick = onRetry, minHeight = 48.dp) {
-            Text(stringResource(R.string.retry))
-        }
-    }
+    ErrorCard(text = text, onRetry = onRetry)
 }
 
 /** The answer box and the round Send button. */
@@ -426,4 +419,4 @@ private val previewWaiting = previewChat.copy(
     isWaiting = true,
 )
 
-private val previewFailed = previewChat.copy(error = InterviewError.Failure("Something unexpected happened."))
+private val previewFailed = previewChat.copy(error = InterviewError.Ai(AiError.OFFLINE))

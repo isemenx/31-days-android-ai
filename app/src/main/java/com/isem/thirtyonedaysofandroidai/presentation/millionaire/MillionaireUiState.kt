@@ -1,5 +1,6 @@
 package com.isem.thirtyonedaysofandroidai.presentation.millionaire
 
+import com.isem.thirtyonedaysofandroidai.domain.AiError
 import com.isem.thirtyonedaysofandroidai.domain.Question
 import com.isem.thirtyonedaysofandroidai.domain.prizeAfter
 import com.isem.thirtyonedaysofandroidai.domain.prizes
@@ -23,6 +24,11 @@ sealed interface MillionaireStep {
 sealed interface QuizError {
     /** newGame() returned null: too few questions passed the checks, twice. */
     data object FailedChecks : QuizError
+
+    /** The request failed (offline, busy, blocked…); the screen shows the course's text for [error]. */
+    data class Ai(val error: AiError) : QuizError
+
+    /** A hint that can't be shown (empty, or it gave the answer away). */
     data class Failure(val message: String) : QuizError
 }
 
@@ -35,6 +41,8 @@ data class MillionaireUiState(
     val selectedTopic: String? = null,
     val customTopic: String = "",
     val isLoading: Boolean = false,
+    /** Set while a temporary error waits for the next try ("Trying again…"), for the game or a hint. */
+    val retrying: AiError? = null,
     val error: QuizError? = null,
     /** The topic of the game in progress (or the last one). */
     val topic: String = "",

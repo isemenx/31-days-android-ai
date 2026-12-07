@@ -7,6 +7,9 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import com.isem.thirtyonedaysofandroidai.domain.AiError
+import com.isem.thirtyonedaysofandroidai.domain.AiException
+import com.isem.thirtyonedaysofandroidai.domain.FakeConnectivity
 import com.isem.thirtyonedaysofandroidai.domain.FakeGeminiClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -16,6 +19,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TestTimeSource
 
@@ -24,14 +28,16 @@ class GeminiViewModelTest {
 
     private val client = FakeGeminiClient()
     private val time = TestTimeSource()
+    private val network = FakeConnectivity()
+    private val main = UnconfinedTestDispatcher()
     private lateinit var viewModel: GeminiViewModel
 
     private val state get() = viewModel.uiState.value
 
     @BeforeEach
     fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
-        viewModel = GeminiViewModel(client, time)
+        Dispatchers.setMain(main)
+        viewModel = GeminiViewModel(client, network, time, Random(1))
     }
 
     @AfterEach
@@ -202,13 +208,13 @@ class GeminiViewModelTest {
     }
 
     @Test
-    fun `stream error shows the message and keeps the partial reply`() {
+    fun `stream error shows the error and keeps the partial reply`() {
         viewModel.send("Hi")
         client.emit("Part")
 
         client.fail(IllegalStateException("high demand"))
 
-        assertThat(state.error).isEqualTo("high demand")
+        assertThat(state.error).isEqualTo(AiError.UNKNOWN)
         assertThat(state.reply).isEqualTo("Part")
         assertThat(state.isStreaming).isFalse()
         assertThat(state.total).isNull()
@@ -216,21 +222,12 @@ class GeminiViewModelTest {
     }
 
     @Test
-    fun `error without a message falls back to toString`() {
-        viewModel.send("Hi")
-
-        client.fail(IllegalStateException())
-
-        assertThat(state.error).isEqualTo("java.lang.IllegalStateException")
-    }
-
-    @Test
-    fun `countTokens error shows the message and does not start the stream`() {
-        client.countTokensError = IllegalStateException("App Check token is invalid")
+    fun `countTokens error shows the error and does not start the stream`() {
+        client.countTokensError = AiException(AiError.NOT_SET_UP)
 
         viewModel.send("Hi")
 
-        assertThat(state).isEqualTo(GeminiUiState(error = "App Check token is invalid"))
+        assertThat(state).isEqualTo(GeminiUiState(error = AiError.NOT_SET_UP))
         assertThat(client.streamPrompts).isEmpty()
     }
 
@@ -259,5 +256,58 @@ class GeminiViewModelTest {
         assertThat(state.reply).isEqualTo("New")
         assertThat(state.cancelled).isFalse()
         assertThat(state.isStreaming).isTrue()
+    }
+
+    @Test
+    fun `offline shows the offline error at once without calling the model`() {
+        network.online = false
+
+        viewModel.send("Hi")
+
+        assertThat(state).isEqualTo(GeminiUiState(error = AiError.OFFLINE))
+        assertThat(client.countTokensPrompts).isEmpty()
+    }
+
+    @Test
+    fun `a busy stream with no text yet is tried again by itself`() {
+        viewModel.send("Hi")
+        client.fail(AiException(AiError.SERVER_BUSY))
+        assertThat(state.retrying).isEqualTo(AiError.SERVER_BUSY)
+        assertThat(state.isStreaming).isTrue()
+
+        main.scheduler.advanceUntilIdle()
+        client.emit("Hello")
+        client.complete()
+
+        assertThat(client.streamPrompts).containsExactly("Hi", "Hi")
+        assertThat(state.reply).isEqualTo("Hello")
+        assertThat(state.retrying).isNull()
+        assertThat(state.error).isNull()
+    }
+
+    @Test
+    fun `a stream that already showed text is not tried again`() {
+        viewModel.send("Hi")
+        client.emit("Part")
+        client.fail(AiException(AiError.SERVER_BUSY))
+
+        assertThat(client.streamPrompts).containsExactly("Hi")
+        assertThat(state.error).isEqualTo(AiError.SERVER_BUSY)
+        assertThat(state.reply).isEqualTo("Part")
+    }
+
+    @Test
+    fun `retry sends the last prompt again`() {
+        network.online = false
+        viewModel.send("Hi")
+        network.online = true
+
+        viewModel.retry()
+        client.emit("Hello")
+        client.complete()
+
+        assertThat(client.streamPrompts).containsExactly("Hi")
+        assertThat(state.reply).isEqualTo("Hello")
+        assertThat(state.error).isNull()
     }
 }
