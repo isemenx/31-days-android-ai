@@ -2,6 +2,8 @@ package com.isem.thirtyonedaysofandroidai.di
 
 import android.util.Log
 import com.isem.thirtyonedaysofandroidai.data.AndroidConnectivity
+import com.isem.thirtyonedaysofandroidai.data.AndroidDeviceInfo
+import com.isem.thirtyonedaysofandroidai.data.MlKitNanoChecker
 import com.isem.thirtyonedaysofandroidai.data.FirebaseGeminiClient
 import com.isem.thirtyonedaysofandroidai.data.FirebaseHintClient
 import com.isem.thirtyonedaysofandroidai.data.FirebaseInterviewChat
@@ -10,16 +12,20 @@ import com.isem.thirtyonedaysofandroidai.data.FirebaseQuizSource
 import com.isem.thirtyonedaysofandroidai.data.QUIZ_TAG
 import com.isem.thirtyonedaysofandroidai.data.modelFor
 import com.isem.thirtyonedaysofandroidai.domain.Connectivity
+import com.isem.thirtyonedaysofandroidai.domain.DeviceInfo
 import com.isem.thirtyonedaysofandroidai.domain.GeminiClient
 import com.isem.thirtyonedaysofandroidai.domain.GeminiClientFactory
 import com.isem.thirtyonedaysofandroidai.domain.HintClient
 import com.isem.thirtyonedaysofandroidai.domain.InterviewChatFactory
+import com.isem.thirtyonedaysofandroidai.domain.NanoChecker
 import com.isem.thirtyonedaysofandroidai.domain.QuizSource
+import com.isem.thirtyonedaysofandroidai.presentation.device.DeviceViewModel
 import com.isem.thirtyonedaysofandroidai.presentation.gemini.GeminiViewModel
 import com.isem.thirtyonedaysofandroidai.presentation.interview.InterviewViewModel
 import com.isem.thirtyonedaysofandroidai.presentation.millionaire.QuizViewModel
 import com.isem.thirtyonedaysofandroidai.presentation.roast.RoastViewModel
 import com.isem.thirtyonedaysofandroidai.presentation.sampling.SamplingViewModel
+import kotlinx.coroutines.Dispatchers
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -38,6 +44,9 @@ val dataModule = module {
     single<HintClient> { FirebaseHintClient() }
     // Day 7: checked before every request, so offline fails at once.
     single<Connectivity> { AndroidConnectivity(androidContext()) }
+    // "Can my phone run AI?" (Day 8): the phone's facts and AICore's answer about Gemini Nano.
+    single<DeviceInfo> { AndroidDeviceInfo(androidContext()) }
+    single<NanoChecker> { MlKitNanoChecker(androidContext()) }
 }
 
 val presentationModule = module {
@@ -46,6 +55,7 @@ val presentationModule = module {
     viewModel { RoastViewModel(clientFactory = get(), connectivity = get()) }
     viewModel { InterviewViewModel(chatFactory = get(), connectivity = get()) }
     viewModel { QuizViewModel(source = get(), hints = get(), connectivity = get(), random = Random.Default, log = { Log.d(QUIZ_TAG, it) }) }
+    viewModel { DeviceViewModel(deviceInfo = get(), nanoChecker = get(), background = Dispatchers.IO) }
 }
 
 val appModules = listOf(dataModule, presentationModule)

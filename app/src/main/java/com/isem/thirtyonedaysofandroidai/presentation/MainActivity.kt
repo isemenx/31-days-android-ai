@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.isem.thirtyonedaysofandroidai.R
+import com.isem.thirtyonedaysofandroidai.presentation.device.DeviceRoot
 import com.isem.thirtyonedaysofandroidai.presentation.gemini.GeminiRoot
 import com.isem.thirtyonedaysofandroidai.presentation.interview.InterviewRoot
 import com.isem.thirtyonedaysofandroidai.presentation.millionaire.MillionaireRoot
@@ -40,7 +41,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Tabs: the Gemini chat (Days 1–2), the sampling playground (Day 3), Roast My Code (Day 4), Mock Interviewer (Day 5) and AI Millionaire (Day 6). */
+/** Tabs: the Gemini chat (Days 1–2), the sampling playground (Day 3), Roast My Code (Day 4), Mock Interviewer (Day 5), AI Millionaire (Day 6) and "Can my phone run AI?" (Day 8). */
 @Composable
 fun AppScreens() {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
@@ -48,7 +49,7 @@ fun AppScreens() {
     val tabStateHolder = rememberSaveableStateHolder()
     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
-            // Scrollable: five fixed-width tabs broke labels like "Sampling" across two lines on a phone.
+            // Scrollable: fixed-width tabs broke labels like "Sampling" across two lines on a phone.
             PrimaryScrollableTabRow(selectedTabIndex = selectedTab, edgePadding = 0.dp) {
                 Tab(
                     selected = selectedTab == 0,
@@ -75,6 +76,11 @@ fun AppScreens() {
                     onClick = { selectedTab = 4 },
                     text = { Text(stringResource(R.string.tab_millionaire)) },
                 )
+                Tab(
+                    selected = selectedTab == 5,
+                    onClick = { selectedTab = 5 },
+                    text = { Text(stringResource(R.string.tab_device)) },
+                )
             }
             tabStateHolder.SaveableStateProvider(key = selectedTab) {
                 when (selectedTab) {
@@ -82,7 +88,8 @@ fun AppScreens() {
                     1 -> SamplingRoot()
                     2 -> RoastRoot()
                     3 -> InterviewRoot()
-                    else -> MillionaireRoot()
+                    4 -> MillionaireRoot()
+                    else -> DeviceRoot()
                 }
             }
         }
