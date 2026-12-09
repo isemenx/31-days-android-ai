@@ -1,9 +1,13 @@
 package com.isem.thirtyonedaysofandroidai.di
 
+import android.os.SystemClock
 import android.util.Log
 import com.isem.thirtyonedaysofandroidai.data.AndroidConnectivity
 import com.isem.thirtyonedaysofandroidai.data.AndroidDeviceInfo
 import com.isem.thirtyonedaysofandroidai.data.MlKitNanoChecker
+import com.isem.thirtyonedaysofandroidai.data.FirebaseCloudSummarizer
+import com.isem.thirtyonedaysofandroidai.data.NanoSummarizer
+import com.isem.thirtyonedaysofandroidai.data.SUMMARY_TAG
 import com.isem.thirtyonedaysofandroidai.data.FirebaseGeminiClient
 import com.isem.thirtyonedaysofandroidai.data.FirebaseHintClient
 import com.isem.thirtyonedaysofandroidai.data.FirebaseInterviewChat
@@ -11,6 +15,7 @@ import com.isem.thirtyonedaysofandroidai.data.Interview
 import com.isem.thirtyonedaysofandroidai.data.FirebaseQuizSource
 import com.isem.thirtyonedaysofandroidai.data.QUIZ_TAG
 import com.isem.thirtyonedaysofandroidai.data.modelFor
+import com.isem.thirtyonedaysofandroidai.domain.CloudSummarizer
 import com.isem.thirtyonedaysofandroidai.domain.Connectivity
 import com.isem.thirtyonedaysofandroidai.domain.DeviceInfo
 import com.isem.thirtyonedaysofandroidai.domain.GeminiClient
@@ -18,6 +23,7 @@ import com.isem.thirtyonedaysofandroidai.domain.GeminiClientFactory
 import com.isem.thirtyonedaysofandroidai.domain.HintClient
 import com.isem.thirtyonedaysofandroidai.domain.InterviewChatFactory
 import com.isem.thirtyonedaysofandroidai.domain.NanoChecker
+import com.isem.thirtyonedaysofandroidai.domain.OnDeviceSummarizer
 import com.isem.thirtyonedaysofandroidai.domain.QuizSource
 import com.isem.thirtyonedaysofandroidai.presentation.device.DeviceViewModel
 import com.isem.thirtyonedaysofandroidai.presentation.gemini.GeminiViewModel
@@ -25,6 +31,7 @@ import com.isem.thirtyonedaysofandroidai.presentation.interview.InterviewViewMod
 import com.isem.thirtyonedaysofandroidai.presentation.millionaire.QuizViewModel
 import com.isem.thirtyonedaysofandroidai.presentation.roast.RoastViewModel
 import com.isem.thirtyonedaysofandroidai.presentation.sampling.SamplingViewModel
+import com.isem.thirtyonedaysofandroidai.presentation.summary.SummaryViewModel
 import kotlinx.coroutines.Dispatchers
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
@@ -47,6 +54,9 @@ val dataModule = module {
     // "Can my phone run AI?" (Day 8): the phone's facts and AICore's answer about Gemini Nano.
     single<DeviceInfo> { AndroidDeviceInfo(androidContext()) }
     single<NanoChecker> { MlKitNanoChecker(androidContext()) }
+    // Offline summariser (Day 9): one Nano client per ViewModel, which closes it; the cloud is shared.
+    factory<OnDeviceSummarizer> { NanoSummarizer(androidContext()) }
+    single<CloudSummarizer> { FirebaseCloudSummarizer() }
 }
 
 val presentationModule = module {
@@ -56,6 +66,12 @@ val presentationModule = module {
     viewModel { InterviewViewModel(chatFactory = get(), connectivity = get()) }
     viewModel { QuizViewModel(source = get(), hints = get(), connectivity = get(), random = Random.Default, log = { Log.d(QUIZ_TAG, it) }) }
     viewModel { DeviceViewModel(deviceInfo = get(), nanoChecker = get(), background = Dispatchers.IO) }
+    viewModel {
+        SummaryViewModel(
+            nano = get(), cloud = get(), connectivity = get(), background = Dispatchers.IO,
+            now = SystemClock::elapsedRealtime, log = { Log.d(SUMMARY_TAG, it) },
+        )
+    }
 }
 
 val appModules = listOf(dataModule, presentationModule)

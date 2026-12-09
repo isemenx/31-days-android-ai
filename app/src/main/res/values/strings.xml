@@ -191,4 +191,33 @@
     <string name="device_card_footer">Checked by my own AI app · #31DaysOfAndroidAI</string>
     <string name="device_share">Share report card</string>
     <string name="device_share_title">Share the report card</string>
+
+    <!-- Day 9: "Offline summariser" (presentation/summary). The texts for Route, Event and the fallback reasons are the course's. -->
+    <string name="tab_summary">Summariser</string>
+    <string name="summary_title">Offline summariser</string>
+    <string name="summary_nano_checking">Checking Gemini Nano…</string>
+    <string name="summary_nano_ready">Gemini Nano ready</string>
+    <string name="summary_nano_downloading">Downloading Gemini Nano… %1$d%%</string>
+    <string name="summary_nano_unavailable">No Gemini Nano on this phone</string>
+    <string name="summary_allow_cloud">Allow cloud when needed</string>
+    <string name="summary_article_label">Article</string>
+    <string name="summary_counter">%1$,d characters · ≈ %2$,d tokens</string>
+    <string name="summary_will_use_cloud">Will use the cloud</string>
+    <string name="summary_summarise">Summarise</string>
+    <string name="summary_cancel">Cancel</string>
+    <string name="summary_source_device">On this phone · Gemini Nano</string>
+    <string name="summary_source_cloud">Cloud · %1$s</string>
+    <string name="summary_reason_no_nano">Gemini Nano isn\'t available on this phone</string>
+    <string name="summary_reason_too_long">Too long for on-device (limit about 4,000 tokens)</string>
+    <string name="summary_reason_busy">Gemini Nano was busy</string>
+    <string name="summary_reason_quota">On-device quota used up</string>
+    <string name="summary_reason_too_large">Too long for on-device</string>
+    <string name="summary_reason_error">On-device error %1$d</string>
+    <string name="summary_blocked_too_short">Too short. Paste at least a few paragraphs.</string>
+    <string name="summary_blocked_cloud_off">%1$s, and the cloud is off.</string>
+    <string name="summary_error_on_device">Gemini Nano couldn\'t summarise this (error %1$d). Turn on the cloud or try again.</string>
+    <string name="summary_error_paused">Gemini Nano stopped while the app was in the background. Try again.</string>
+    <string name="summary_timing">First words in %1$,d ms · done in %2$,d ms</string>
+    <string name="summary_timing_first">First words in %1$,d ms</string>
+    <string name="summary_sample">Phones now ship with language models that run without a network. On a recent Android phone, a small model can summarise an article, suggest a reply or proofread a message while the text never leaves the device. That matters for private notes, for people with patchy coverage and for apps that must keep working on a plane or in a tunnel.\n\nThe trade-off is size. A model that fits in a few gigabytes of memory knows less than one running in a data centre, and it can only read a limited amount of text at once. It also competes with every other app for memory and battery, so the system may refuse a request when the phone is busy or running low. Not every phone has the hardware or the system service needed to run it.\n\nThe cloud has the opposite strengths. A large hosted model reads long documents, writes better summaries and works the same on every phone, but it needs a connection, adds a round trip and sends the text to a server. Many teams now combine the two: try on the device first, and fall back to the cloud only when the phone can\'t do the job and the user has agreed to it.\n\nA good fallback is honest about what happened. The screen should say where the answer came from, why the cloud was used, and what to do when neither route is possible, instead of failing quietly or spinning forever.</string>
 </resources>
