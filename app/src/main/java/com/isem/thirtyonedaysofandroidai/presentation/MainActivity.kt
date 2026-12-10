@@ -24,6 +24,7 @@ import com.isem.thirtyonedaysofandroidai.R
 import com.isem.thirtyonedaysofandroidai.presentation.device.DeviceRoot
 import com.isem.thirtyonedaysofandroidai.presentation.gemini.GeminiRoot
 import com.isem.thirtyonedaysofandroidai.presentation.interview.InterviewRoot
+import com.isem.thirtyonedaysofandroidai.presentation.localchat.LocalChatRoot
 import com.isem.thirtyonedaysofandroidai.presentation.millionaire.MillionaireRoot
 import com.isem.thirtyonedaysofandroidai.presentation.roast.RoastRoot
 import com.isem.thirtyonedaysofandroidai.presentation.sampling.SamplingRoot
@@ -42,7 +43,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Tabs: the Gemini chat (Days 1–2), the sampling playground (Day 3), Roast My Code (Day 4), Mock Interviewer (Day 5), AI Millionaire (Day 6), "Can my phone run AI?" (Day 8) and the offline summariser (Day 9). */
+/** Tabs: the Gemini chat (Days 1–2), the sampling playground (Day 3), Roast My Code (Day 4), Mock Interviewer (Day 5), AI Millionaire (Day 6), "Can my phone run AI?" (Day 8), the offline summariser (Day 9) and the on-device chat (Day 10). */
 @Composable
 fun AppScreens() {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
@@ -87,6 +88,11 @@ fun AppScreens() {
                     onClick = { selectedTab = 6 },
                     text = { Text(stringResource(R.string.tab_summary)) },
                 )
+                Tab(
+                    selected = selectedTab == 7,
+                    onClick = { selectedTab = 7 },
+                    text = { Text(stringResource(R.string.tab_local)) },
+                )
             }
             tabStateHolder.SaveableStateProvider(key = selectedTab) {
                 when (selectedTab) {
@@ -96,7 +102,8 @@ fun AppScreens() {
                     3 -> InterviewRoot()
                     4 -> MillionaireRoot()
                     5 -> DeviceRoot()
-                    else -> SummaryRoot()
+                    6 -> SummaryRoot()
+                    else -> LocalChatRoot()
                 }
             }
         }

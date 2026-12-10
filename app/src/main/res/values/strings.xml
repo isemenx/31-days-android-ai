@@ -220,4 +220,27 @@
     <string name="summary_timing">First words in %1$,d ms · done in %2$,d ms</string>
     <string name="summary_timing_first">First words in %1$,d ms</string>
     <string name="summary_sample">Phones now ship with language models that run without a network. On a recent Android phone, a small model can summarise an article, suggest a reply or proofread a message while the text never leaves the device. That matters for private notes, for people with patchy coverage and for apps that must keep working on a plane or in a tunnel.\n\nThe trade-off is size. A model that fits in a few gigabytes of memory knows less than one running in a data centre, and it can only read a limited amount of text at once. It also competes with every other app for memory and battery, so the system may refuse a request when the phone is busy or running low. Not every phone has the hardware or the system service needed to run it.\n\nThe cloud has the opposite strengths. A large hosted model reads long documents, writes better summaries and works the same on every phone, but it needs a connection, adds a round trip and sends the text to a server. Many teams now combine the two: try on the device first, and fall back to the cloud only when the phone can\'t do the job and the user has agreed to it.\n\nA good fallback is honest about what happened. The screen should say where the answer came from, why the cloud was used, and what to do when neither route is possible, instead of failing quietly or spinning forever.</string>
+
+    <!-- Day 10: On-device chat -->
+    <string name="tab_local">Local LLM</string>
+    <string name="local_title">On-device chat</string>
+    <string name="local_new_chat">New chat</string>
+    <string name="local_not_loaded">Model not loaded</string>
+    <string name="local_not_loaded_body">Gemma runs on this phone, without a network. It loads once and stays loaded for every new chat.</string>
+    <string name="local_load">Load</string>
+    <string name="local_loading">Loading… (this can take 10 seconds)</string>
+    <string name="local_loaded">Gemma · %1$s · loaded in %2$,d ms</string>
+    <string name="local_missing_title">No model on this phone yet</string>
+    <string name="local_missing_body">Download the .litertlm file from huggingface.co/litert-community, rename it to %1$s and copy it over USB:</string>
+    <string name="local_check_again">Check again</string>
+    <string name="local_error_memory">Not enough free memory to load the model. Close other apps and tap Load again.</string>
+    <string name="local_error_load">The model didn\'t load on the GPU or the CPU. Check that the file is a .litertlm model and tap Load again.</string>
+    <string name="local_try_again">Try again</string>
+    <string name="local_empty">Ask anything about Android. Nothing leaves the phone, so it works in airplane mode too.</string>
+    <string name="local_placeholder">Ask Gemma…</string>
+    <string name="local_stats">First token %1$,d ms · ≈ %2$s tokens/s</string>
+    <string name="local_stopped">Stopped</string>
+    <string name="local_reply_memory">The phone ran out of memory during this reply. Close other apps or start a new chat.</string>
+    <string name="local_reply_failed">The model couldn\'t finish this reply. Try again, or start a new chat.</string>
+    <string name="local_thinking">Gemma is thinking</string>
 </resources>

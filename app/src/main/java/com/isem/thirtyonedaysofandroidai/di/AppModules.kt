@@ -13,6 +13,9 @@ import com.isem.thirtyonedaysofandroidai.data.FirebaseHintClient
 import com.isem.thirtyonedaysofandroidai.data.FirebaseInterviewChat
 import com.isem.thirtyonedaysofandroidai.data.Interview
 import com.isem.thirtyonedaysofandroidai.data.FirebaseQuizSource
+import com.isem.thirtyonedaysofandroidai.data.LOCAL_TAG
+import com.isem.thirtyonedaysofandroidai.data.LocalLlm
+import com.isem.thirtyonedaysofandroidai.data.localModelFile
 import com.isem.thirtyonedaysofandroidai.data.QUIZ_TAG
 import com.isem.thirtyonedaysofandroidai.data.modelFor
 import com.isem.thirtyonedaysofandroidai.domain.CloudSummarizer
@@ -23,11 +26,13 @@ import com.isem.thirtyonedaysofandroidai.domain.GeminiClientFactory
 import com.isem.thirtyonedaysofandroidai.domain.HintClient
 import com.isem.thirtyonedaysofandroidai.domain.InterviewChatFactory
 import com.isem.thirtyonedaysofandroidai.domain.NanoChecker
+import com.isem.thirtyonedaysofandroidai.domain.OnDeviceLlm
 import com.isem.thirtyonedaysofandroidai.domain.OnDeviceSummarizer
 import com.isem.thirtyonedaysofandroidai.domain.QuizSource
 import com.isem.thirtyonedaysofandroidai.presentation.device.DeviceViewModel
 import com.isem.thirtyonedaysofandroidai.presentation.gemini.GeminiViewModel
 import com.isem.thirtyonedaysofandroidai.presentation.interview.InterviewViewModel
+import com.isem.thirtyonedaysofandroidai.presentation.localchat.LocalChatViewModel
 import com.isem.thirtyonedaysofandroidai.presentation.millionaire.QuizViewModel
 import com.isem.thirtyonedaysofandroidai.presentation.roast.RoastViewModel
 import com.isem.thirtyonedaysofandroidai.presentation.sampling.SamplingViewModel
@@ -57,6 +62,9 @@ val dataModule = module {
     // Offline summariser (Day 9): one Nano client per ViewModel, which closes it; the cloud is shared.
     factory<OnDeviceSummarizer> { NanoSummarizer(androidContext()) }
     single<CloudSummarizer> { FirebaseCloudSummarizer() }
+    // On-device chat (Day 10): one engine per ViewModel, which closes it. The ViewModel survives a
+    // rotation, so the model is not reloaded.
+    factory<OnDeviceLlm> { LocalLlm(androidContext()) }
 }
 
 val presentationModule = module {
@@ -70,6 +78,12 @@ val presentationModule = module {
         SummaryViewModel(
             nano = get(), cloud = get(), connectivity = get(), background = Dispatchers.IO,
             now = SystemClock::elapsedRealtime, log = { Log.d(SUMMARY_TAG, it) },
+        )
+    }
+    viewModel {
+        LocalChatViewModel(
+            llm = get(), modelFile = localModelFile(androidContext()), background = Dispatchers.IO,
+            now = SystemClock::elapsedRealtime, log = { Log.d(LOCAL_TAG, it) },
         )
     }
 }

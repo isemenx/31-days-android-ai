@@ -57,6 +57,7 @@ dependencies {
     debugImplementation(libs.firebase.appcheck.debug)
     implementation(libs.mlkit.genai.summarization)
     implementation(libs.kotlinx.coroutines.guava)
+    implementation(libs.litertlm.android)
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)

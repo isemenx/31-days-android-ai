@@ -20,6 +20,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -219,5 +220,23 @@ fun SendIconButton(
         modifier = modifier.size(56.dp),
     ) {
         Icon(painter = painterResource(R.drawable.ic_arrow_up), contentDescription = contentDescription)
+    }
+}
+
+/** Stop, in the Send button's place while a reply streams: a round green outline with a square. */
+@Composable
+fun StopIconButton(
+    onClick: () -> Unit,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedIconButton(
+        onClick = onClick,
+        shape = CircleShape,
+        border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
+        colors = IconButtonDefaults.outlinedIconButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+        modifier = modifier.size(56.dp),
+    ) {
+        Icon(painter = painterResource(R.drawable.ic_stop), contentDescription = contentDescription)
     }
 }
