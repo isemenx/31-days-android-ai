@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.isem.thirtyonedaysofandroidai.R
+import com.isem.thirtyonedaysofandroidai.presentation.bench.BenchRoot
 import com.isem.thirtyonedaysofandroidai.presentation.device.DeviceRoot
 import com.isem.thirtyonedaysofandroidai.presentation.gemini.GeminiRoot
 import com.isem.thirtyonedaysofandroidai.presentation.interview.InterviewRoot
@@ -43,7 +44,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Tabs: the Gemini chat (Days 1–2), the sampling playground (Day 3), Roast My Code (Day 4), Mock Interviewer (Day 5), AI Millionaire (Day 6), "Can my phone run AI?" (Day 8), the offline summariser (Day 9) and the on-device chat (Day 10). */
+/** Tabs: the Gemini chat (Days 1–2), the sampling playground (Day 3), Roast My Code (Day 4), Mock Interviewer (Day 5), AI Millionaire (Day 6), "Can my phone run AI?" (Day 8), the offline summariser (Day 9), the on-device chat (Day 10) and the model bench (Day 11). */
 @Composable
 fun AppScreens() {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
@@ -93,6 +94,11 @@ fun AppScreens() {
                     onClick = { selectedTab = 7 },
                     text = { Text(stringResource(R.string.tab_local)) },
                 )
+                Tab(
+                    selected = selectedTab == 8,
+                    onClick = { selectedTab = 8 },
+                    text = { Text(stringResource(R.string.tab_bench)) },
+                )
             }
             tabStateHolder.SaveableStateProvider(key = selectedTab) {
                 when (selectedTab) {
@@ -103,7 +109,8 @@ fun AppScreens() {
                     4 -> MillionaireRoot()
                     5 -> DeviceRoot()
                     6 -> SummaryRoot()
-                    else -> LocalChatRoot()
+                    7 -> LocalChatRoot()
+                    else -> BenchRoot()
                 }
             }
         }

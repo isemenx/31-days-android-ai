@@ -6,6 +6,9 @@ import com.isem.thirtyonedaysofandroidai.domain.ReplyStats
 sealed interface ModelState {
     data object NotLoaded : ModelState
 
+    /** Closed so the Model bench (Day 11) could load its models: Load brings it back. */
+    data object Released : ModelState
+
     /** No file at [folder]: the card shows the `adb push` command. */
     data class Missing(val folder: String, val fileName: String) : ModelState
 

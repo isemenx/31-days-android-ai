@@ -3,6 +3,10 @@ package com.isem.thirtyonedaysofandroidai.di
 import android.os.SystemClock
 import android.util.Log
 import com.isem.thirtyonedaysofandroidai.data.AndroidConnectivity
+import com.isem.thirtyonedaysofandroidai.data.BENCH_TAG
+import com.isem.thirtyonedaysofandroidai.data.findModelFiles
+import com.isem.thirtyonedaysofandroidai.data.modelsFolder
+import com.isem.thirtyonedaysofandroidai.data.pssMb
 import com.isem.thirtyonedaysofandroidai.data.AndroidDeviceInfo
 import com.isem.thirtyonedaysofandroidai.data.MlKitNanoChecker
 import com.isem.thirtyonedaysofandroidai.data.FirebaseCloudSummarizer
@@ -24,11 +28,13 @@ import com.isem.thirtyonedaysofandroidai.domain.DeviceInfo
 import com.isem.thirtyonedaysofandroidai.domain.GeminiClient
 import com.isem.thirtyonedaysofandroidai.domain.GeminiClientFactory
 import com.isem.thirtyonedaysofandroidai.domain.HintClient
+import com.isem.thirtyonedaysofandroidai.domain.ModelSlot
 import com.isem.thirtyonedaysofandroidai.domain.InterviewChatFactory
 import com.isem.thirtyonedaysofandroidai.domain.NanoChecker
 import com.isem.thirtyonedaysofandroidai.domain.OnDeviceLlm
 import com.isem.thirtyonedaysofandroidai.domain.OnDeviceSummarizer
 import com.isem.thirtyonedaysofandroidai.domain.QuizSource
+import com.isem.thirtyonedaysofandroidai.presentation.bench.BenchViewModel
 import com.isem.thirtyonedaysofandroidai.presentation.device.DeviceViewModel
 import com.isem.thirtyonedaysofandroidai.presentation.gemini.GeminiViewModel
 import com.isem.thirtyonedaysofandroidai.presentation.interview.InterviewViewModel
@@ -65,6 +71,8 @@ val dataModule = module {
     // On-device chat (Day 10): one engine per ViewModel, which closes it. The ViewModel survives a
     // rotation, so the model is not reloaded.
     factory<OnDeviceLlm> { LocalLlm(androidContext()) }
+    // Day 11: one model in memory for the whole app, shared by the chat and the bench.
+    single { ModelSlot() }
 }
 
 val presentationModule = module {
@@ -83,7 +91,16 @@ val presentationModule = module {
     viewModel {
         LocalChatViewModel(
             llm = get(), modelFile = localModelFile(androidContext()), background = Dispatchers.IO,
-            now = SystemClock::elapsedRealtime, log = { Log.d(LOCAL_TAG, it) },
+            now = SystemClock::elapsedRealtime, slot = get(), log = { Log.d(LOCAL_TAG, it) },
+        )
+    }
+    // Model bench (Day 11): a new engine per model, closed by bench() before the next one loads.
+    viewModel {
+        val folder = modelsFolder(androidContext())
+        BenchViewModel(
+            folder = folder.path, findModels = { findModelFiles(folder) }, newLlm = { get<OnDeviceLlm>() },
+            memoryMb = ::pssMb, background = Dispatchers.IO, now = SystemClock::elapsedRealtime,
+            slot = get(), log = { Log.d(BENCH_TAG, it) },
         )
     }
 }

@@ -2,6 +2,7 @@ package com.isem.thirtyonedaysofandroidai.presentation.localchat
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.isem.thirtyonedaysofandroidai.domain.ModelSlot
 import com.isem.thirtyonedaysofandroidai.domain.OnDeviceLlm
 import com.isem.thirtyonedaysofandroidai.domain.sendMeasured
 import kotlinx.coroutines.CancellationException
@@ -19,12 +20,14 @@ import java.io.File
 
 // The model and its file come from Koin (see di/AppModules.kt); tests pass a fake and a temp file.
 // The ViewModel outlives a rotation, so the engine it owns is loaded once per screen, not per
-// configuration. [now] is SystemClock.elapsedRealtime in the app.
+// configuration. [now] is SystemClock.elapsedRealtime in the app. [slot] is shared with the Model
+// bench (Day 11), so only one of them keeps a model in memory.
 class LocalChatViewModel(
     private val llm: OnDeviceLlm,
     private val modelFile: File,
     private val background: CoroutineDispatcher,
     private val now: () -> Long,
+    private val slot: ModelSlot = ModelSlot(),
     private val log: (String) -> Unit = {},
 ) : ViewModel() {
 
@@ -56,6 +59,8 @@ class LocalChatViewModel(
                 return@launch
             }
             val next = try {
+                // The bench may hold another model: it closes it before this one loads.
+                slot.take(this@LocalChatViewModel) { releaseForOther() }
                 val ms = llm.load(modelFile)
                 log("Loaded on ${llm.backend} in $ms ms")
                 ModelState.Loaded(llm.backend, ms)
@@ -129,6 +134,17 @@ class LocalChatViewModel(
     }
 
     /**
+     * The Model bench needs the memory: stops whatever is running, closes the engine and shows
+     * Load again. The chat history goes with the engine.
+     */
+    private suspend fun releaseForOther() {
+        listOfNotNull(reply, loading, starting).forEach { it.cancelAndJoin() }
+        withContext(background) { llm.close() }
+        log("Closed for the model bench")
+        _uiState.update { it.copy(model = ModelState.Released, messages = emptyList(), isStreaming = false) }
+    }
+
+    /**
      * viewModelScope is already cancelled here, but a reply's native call or a load's blocking
      * initialize() may still be running on the background thread. The engine is closed only after
      * they finish, so it is never freed while in use, and an engine that finishes loading late is
@@ -139,6 +155,7 @@ class LocalChatViewModel(
         CoroutineScope(background).launch {
             running.forEach { it.cancelAndJoin() }
             llm.close()
+            slot.leave(this@LocalChatViewModel)
         }
     }
 

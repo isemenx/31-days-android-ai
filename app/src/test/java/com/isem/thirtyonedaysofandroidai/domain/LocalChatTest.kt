@@ -19,6 +19,7 @@ class FakeLlm : OnDeviceLlm {
     var reply: (String) -> Flow<String> = { emptyFlow() }
     var loads = 0
     var newChats = 0
+    val samplings = mutableListOf<Sampling>()
     var closed = false
 
     override suspend fun load(model: File): Long {
@@ -28,8 +29,9 @@ class FakeLlm : OnDeviceLlm {
         return loadMs
     }
 
-    override fun newChat() {
+    override fun newChat(sampling: Sampling) {
         newChats++
+        samplings += sampling
     }
 
     override fun send(text: String): Flow<String> = reply(text)

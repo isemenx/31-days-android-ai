@@ -12,6 +12,7 @@ import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.Message
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.isem.thirtyonedaysofandroidai.domain.OnDeviceLlm
+import com.isem.thirtyonedaysofandroidai.domain.Sampling
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
@@ -21,8 +22,17 @@ import java.io.File
 
 const val LOCAL_TAG = "LocalLlm"
 
+/** Day 10's chat: some variety, and the assistant's instruction. */
+val CHAT = SamplerConfig(topK = 40, topP = 0.95, temperature = 0.7)
+
+/** Day 11's bench: always the top token, so a question gives the same reply every time. */
+val GREEDY = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.1)
+
+private const val CHAT_INSTRUCTION = "You are a helpful assistant for Android developers. Answer in at most five sentences."
+private const val BENCH_INSTRUCTION = "Answer briefly and exactly as asked."
+
 /** The model file: the app's own external files folder, so `adb push` needs no permission (Day 12 downloads it). */
-fun localModelFile(context: Context): File = File(context.getExternalFilesDir(null), "gemma.litertlm")
+fun localModelFile(context: Context): File = File(context.getExternalFilesDir(null), "gemma-4-E2B-it.litertlm")
 
 /** The course's `LocalLlm`: one LiteRT-LM engine, loaded once, and one conversation at a time. */
 class LocalLlm(private val context: Context) : OnDeviceLlm {
@@ -34,6 +44,7 @@ class LocalLlm(private val context: Context) : OnDeviceLlm {
     // the same engine with them as initialMessages: the model keeps the context and isn't reloaded.
     private val history = mutableListOf<Message>()
     private var needsFreshConversation = false
+    private var sampling = Sampling.CHAT
     override var backend = "none"
         private set
 
@@ -60,8 +71,9 @@ class LocalLlm(private val context: Context) : OnDeviceLlm {
         SystemClock.elapsedRealtime() - start
     }
 
-    /** Forgets the chat history. The model stays loaded. */
-    override fun newChat() {
+    /** Forgets the chat history. The model stays loaded. The chat keeps Day 10's instruction; the bench gets the course's. */
+    override fun newChat(sampling: Sampling) {
+        this.sampling = sampling
         history.clear()
         needsFreshConversation = false
         startConversation(emptyList())
@@ -71,11 +83,9 @@ class LocalLlm(private val context: Context) : OnDeviceLlm {
         chat?.close()
         chat = checkNotNull(engine).createConversation(
             ConversationConfig(
-                systemInstruction = Contents.of(
-                    "You are a helpful assistant for Android developers. Answer in at most five sentences."
-                ),
+                systemInstruction = Contents.of(if (sampling == Sampling.GREEDY) BENCH_INSTRUCTION else CHAT_INSTRUCTION),
                 initialMessages = initialMessages,
-                samplerConfig = SamplerConfig(topK = 40, topP = 0.95, temperature = 0.7),
+                samplerConfig = if (sampling == Sampling.GREEDY) GREEDY else CHAT,
             )
         )
     }

@@ -5,11 +5,13 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -32,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.isem.thirtyonedaysofandroidai.R
@@ -238,5 +241,23 @@ fun StopIconButton(
         modifier = modifier.size(56.dp),
     ) {
         Icon(painter = painterResource(R.drawable.ic_stop), contentDescription = contentDescription)
+    }
+}
+
+/** A shell command in a monospaced box the user can select and copy (the `adb push` hints of Days 10–11). */
+@Composable
+fun CommandBox(command: String, modifier: Modifier = Modifier) {
+    Surface(
+        shape = AppCornerShape,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        SelectionContainer {
+            Text(
+                text = command,
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                modifier = Modifier.padding(12.dp),
+            )
+        }
     }
 }

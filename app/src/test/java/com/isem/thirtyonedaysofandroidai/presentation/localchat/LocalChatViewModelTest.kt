@@ -9,6 +9,7 @@ import assertk.assertions.isFalse
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import com.isem.thirtyonedaysofandroidai.domain.FakeLlm
+import com.isem.thirtyonedaysofandroidai.domain.ModelSlot
 import com.isem.thirtyonedaysofandroidai.domain.OnDeviceLlm
 import com.isem.thirtyonedaysofandroidai.domain.ReplyStats
 import kotlinx.coroutines.CompletableDeferred
@@ -35,18 +36,20 @@ class LocalChatViewModelTest {
     private val llm = FakeLlm()
     private var time = 0L
     private val logs = mutableListOf<String>()
+    private val slot = ModelSlot()
 
     @TempDir
     lateinit var folder: File
 
     private fun modelFile(exists: Boolean = true) =
-        File(folder, "gemma.litertlm").apply { if (exists) writeText("model") }
+        File(folder, "gemma-4-E2B-it.litertlm").apply { if (exists) writeText("model") }
 
     private fun viewModel(file: File = modelFile()) = LocalChatViewModel(
         llm = llm,
         modelFile = file,
         background = main,
         now = { time },
+        slot = slot,
         log = { logs += it },
     )
 
@@ -79,10 +82,10 @@ class LocalChatViewModelTest {
         val file = modelFile(exists = false)
         val viewModel = viewModel(file)
         assertThat(viewModel.uiState.value.model)
-            .isEqualTo(ModelState.Missing(folder = folder.path, fileName = "gemma.litertlm"))
+            .isEqualTo(ModelState.Missing(folder = folder.path, fileName = "gemma-4-E2B-it.litertlm"))
 
         viewModel.load()
-        assertThat(viewModel.uiState.value.model).isEqualTo(ModelState.Missing(folder.path, "gemma.litertlm"))
+        assertThat(viewModel.uiState.value.model).isEqualTo(ModelState.Missing(folder.path, "gemma-4-E2B-it.litertlm"))
         assertThat(llm.loads).isEqualTo(0)
     }
 
@@ -323,5 +326,32 @@ class LocalChatViewModelTest {
         assertThat(speedText(9.96)).isEqualTo("10.0")
         assertThat(speedText(3.54)).isEqualTo("3.5")
         assertThat(speedText(0.0)).isEqualTo("0.0")
+    }
+
+    @Test
+    fun `the model bench taking the slot closes the chat's model and asks for Load again`() = kotlinx.coroutines.test.runTest(main) {
+        val viewModel = loadedViewModel()
+        viewModel.ask("Hi")
+
+        slot.take("bench") {}
+
+        assertThat(llm.closed).isEqualTo(true)
+        assertThat(viewModel.uiState.value.model).isEqualTo(ModelState.Released)
+        assertThat(viewModel.uiState.value.messages).isEqualTo(emptyList())
+        assertThat(logs.last()).isEqualTo("Closed for the model bench")
+
+        viewModel.load()
+        assertThat(llm.loads).isEqualTo(2)
+        assertThat(viewModel.uiState.value.model).isEqualTo(ModelState.Loaded("GPU", 3_420))
+    }
+
+    @Test
+    fun `loading the chat asks whoever holds the slot to let its model go first`() {
+        val released = mutableListOf<String>()
+        kotlinx.coroutines.test.runTest(main) { slot.take("bench") { released += "bench" } }
+
+        loadedViewModel()
+
+        assertThat(released).isEqualTo(listOf("bench"))
     }
 }

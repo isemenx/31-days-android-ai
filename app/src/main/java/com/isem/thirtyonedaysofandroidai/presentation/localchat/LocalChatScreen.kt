@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -28,7 +27,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,6 +35,7 @@ import com.isem.thirtyonedaysofandroidai.domain.ReplyStats
 import com.isem.thirtyonedaysofandroidai.presentation.components.AppCard
 import com.isem.thirtyonedaysofandroidai.presentation.components.AppCornerShape
 import com.isem.thirtyonedaysofandroidai.presentation.components.AppTextField
+import com.isem.thirtyonedaysofandroidai.presentation.components.CommandBox
 import com.isem.thirtyonedaysofandroidai.presentation.components.PrimaryButton
 import com.isem.thirtyonedaysofandroidai.presentation.components.SecondaryButton
 import com.isem.thirtyonedaysofandroidai.presentation.components.SendIconButton
@@ -110,11 +109,13 @@ private fun ModelCard(model: ModelState, onLoad: () -> Unit) {
         borderColor = if (model is ModelState.Loaded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
     ) {
         when (model) {
-            ModelState.NotLoaded -> {
+            ModelState.NotLoaded, ModelState.Released -> {
                 Text(stringResource(R.string.local_not_loaded), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.size(4.dp))
                 Text(
-                    text = stringResource(R.string.local_not_loaded_body),
+                    text = stringResource(
+                        if (model == ModelState.Released) R.string.local_released_body else R.string.local_not_loaded_body,
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -160,24 +161,6 @@ private fun ModelCard(model: ModelState, onLoad: () -> Unit) {
                 Spacer(Modifier.size(12.dp))
                 SecondaryButton(onClick = onLoad, minHeight = 48.dp) { Text(stringResource(R.string.local_try_again)) }
             }
-        }
-    }
-}
-
-/** The adb command in a monospaced box the user can select and copy. */
-@Composable
-private fun CommandBox(command: String) {
-    Surface(
-        shape = AppCornerShape,
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        SelectionContainer {
-            Text(
-                text = command,
-                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                modifier = Modifier.padding(12.dp),
-            )
         }
     }
 }
@@ -335,7 +318,7 @@ private fun LocalChatMissingPreview() = LocalChatPreviewFrame(
     LocalChatUiState(
         model = ModelState.Missing(
             folder = "/storage/emulated/0/Android/data/com.isem.thirtyonedaysofandroidai/files",
-            fileName = "gemma.litertlm",
+            fileName = "gemma-4-E2B-it.litertlm",
         ),
     ),
 )

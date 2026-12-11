@@ -156,6 +156,7 @@
     <string name="ai_retrying_quota">Too many people are using this right now. Trying again…</string>
     <string name="ai_retrying_server_busy">The AI is busy. Trying again…</string>
     <string name="ai_retrying_timeout">This is taking too long. Trying again…</string>
+
     <!-- Day 8: "Can my phone run AI?" (presentation/device). The nano_* texts are the course's NanoStatus labels. -->
     <string name="tab_device">Device</string>
     <string name="device_title">Can my phone run AI?</string>
@@ -221,17 +222,18 @@
     <string name="summary_timing_first">First words in %1$,d ms</string>
     <string name="summary_sample">Phones now ship with language models that run without a network. On a recent Android phone, a small model can summarise an article, suggest a reply or proofread a message while the text never leaves the device. That matters for private notes, for people with patchy coverage and for apps that must keep working on a plane or in a tunnel.\n\nThe trade-off is size. A model that fits in a few gigabytes of memory knows less than one running in a data centre, and it can only read a limited amount of text at once. It also competes with every other app for memory and battery, so the system may refuse a request when the phone is busy or running low. Not every phone has the hardware or the system service needed to run it.\n\nThe cloud has the opposite strengths. A large hosted model reads long documents, writes better summaries and works the same on every phone, but it needs a connection, adds a round trip and sends the text to a server. Many teams now combine the two: try on the device first, and fall back to the cloud only when the phone can\'t do the job and the user has agreed to it.\n\nA good fallback is honest about what happened. The screen should say where the answer came from, why the cloud was used, and what to do when neither route is possible, instead of failing quietly or spinning forever.</string>
 
-    <!-- Day 10: On-device chat -->
+    <!-- Day 10: On-device chat with Gemma 4 E2B on LiteRT-LM (presentation/localchat). -->
     <string name="tab_local">Local LLM</string>
     <string name="local_title">On-device chat</string>
     <string name="local_new_chat">New chat</string>
     <string name="local_not_loaded">Model not loaded</string>
     <string name="local_not_loaded_body">Gemma runs on this phone, without a network. It loads once and stays loaded for every new chat.</string>
+    <string name="local_released_body">The Model bench needed the memory, so this chat\'s model was closed. Tap Load to bring Gemma back.</string>
     <string name="local_load">Load</string>
     <string name="local_loading">Loading… (this can take 10 seconds)</string>
     <string name="local_loaded">Gemma · %1$s · loaded in %2$,d ms</string>
     <string name="local_missing_title">No model on this phone yet</string>
-    <string name="local_missing_body">Download the .litertlm file from huggingface.co/litert-community, rename it to %1$s and copy it over USB:</string>
+    <string name="local_missing_body">Download %1$s from huggingface.co/litert-community and copy it over USB:</string>
     <string name="local_check_again">Check again</string>
     <string name="local_error_memory">Not enough free memory to load the model. Close other apps and tap Load again.</string>
     <string name="local_error_load">The model didn\'t load on the GPU or the CPU. Check that the file is a .litertlm model and tap Load again.</string>
@@ -243,4 +245,37 @@
     <string name="local_reply_memory">The phone ran out of memory during this reply. Close other apps or start a new chat.</string>
     <string name="local_reply_failed">The model couldn\'t finish this reply. Try again, or start a new chat.</string>
     <string name="local_thinking">Gemma is thinking</string>
+
+    <!-- Day 11: "Model bench", two .litertlm models side by side (presentation/bench). -->
+    <string name="tab_bench">Model bench</string>
+    <string name="bench_title">Model bench</string>
+    <string name="bench_intro">Two versions of a model, one at a time: the same questions in a greedy chat, then a speed test. Bytes against quality.</string>
+    <string name="bench_files">Models on this phone</string>
+    <string name="bench_file_size">%1$,d MB</string>
+    <string name="bench_need_two">Copy at least two .litertlm files to compare, from huggingface.co/litert-community:</string>
+    <string name="bench_check_again">Check again</string>
+    <string name="bench_run">Run bench</string>
+    <string name="bench_step_loading">Benching %1$s… loading</string>
+    <string name="bench_step_probe">Benching %1$s… probe %2$d of %3$d</string>
+    <string name="bench_step_speed">Benching %1$s… speed run %2$d of %3$d</string>
+    <string name="bench_results">Results</string>
+    <string name="bench_row_file">File</string>
+    <string name="bench_row_backend">Backend</string>
+    <string name="bench_row_load">Load time</string>
+    <string name="bench_row_memory">Memory</string>
+    <string name="bench_row_probes">Probes passed</string>
+    <string name="bench_row_speed">Speed (tokens/s)</string>
+    <string name="bench_ms">%1$,d ms</string>
+    <string name="bench_mb">%1$,d MB</string>
+    <string name="bench_probes">%1$d/%2$d</string>
+    <string name="bench_error_memory">Out of memory</string>
+    <string name="bench_error_load">Didn\'t load</string>
+    <string name="bench_error_failed">Failed during the bench</string>
+    <string name="bench_trade_off">Smaller model passes %1$d of %2$d probes at %3$d%% of the size.</string>
+    <string name="bench_copy">Copy results</string>
+    <string name="bench_copied">Results copied</string>
+    <string name="bench_failures">Failed probes: read each one, the model may be right in other words</string>
+    <string name="bench_failure">%1$s → %2$s</string>
+    <string name="bench_no_answer">(no answer)</string>
+    <string name="bench_best">best</string>
 </resources>

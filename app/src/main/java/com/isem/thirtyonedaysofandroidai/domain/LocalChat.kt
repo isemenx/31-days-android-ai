@@ -14,8 +14,11 @@ interface OnDeviceLlm {
     /** Loads the model once: GPU first, then CPU. Returns the load time in ms. */
     suspend fun load(model: File): Long
 
-    /** Forgets the chat history. The model stays loaded. */
-    fun newChat()
+    /**
+     * Forgets the chat history. The model stays loaded. [Sampling.GREEDY] (Day 11's bench) always
+     * takes the top token and answers briefly, so every run gives the same reply.
+     */
+    fun newChat(sampling: Sampling = Sampling.CHAT)
 
     /** Streams the reply, piece by piece. */
     fun send(text: String): Flow<String>
