@@ -31,9 +31,6 @@ val GREEDY = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.1)
 private const val CHAT_INSTRUCTION = "You are a helpful assistant for Android developers. Answer in at most five sentences."
 private const val BENCH_INSTRUCTION = "Answer briefly and exactly as asked."
 
-/** The model file: the app's own external files folder, so `adb push` needs no permission (Day 12 downloads it). */
-fun localModelFile(context: Context): File = File(context.getExternalFilesDir(null), "gemma-4-E2B-it.litertlm")
-
 /** The course's `LocalLlm`: one LiteRT-LM engine, loaded once, and one conversation at a time. */
 class LocalLlm(private val context: Context) : OnDeviceLlm {
     private var engine: Engine? = null

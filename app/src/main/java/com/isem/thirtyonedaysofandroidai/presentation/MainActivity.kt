@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -29,6 +30,7 @@ import com.isem.thirtyonedaysofandroidai.presentation.localchat.LocalChatRoot
 import com.isem.thirtyonedaysofandroidai.presentation.millionaire.MillionaireRoot
 import com.isem.thirtyonedaysofandroidai.presentation.roast.RoastRoot
 import com.isem.thirtyonedaysofandroidai.presentation.sampling.SamplingRoot
+import com.isem.thirtyonedaysofandroidai.presentation.setup.ModelSetupRoot
 import com.isem.thirtyonedaysofandroidai.presentation.summary.SummaryRoot
 import com.isem.thirtyonedaysofandroidai.presentation.theme.ThirtyOneDaysOfAndroidAITheme
 
@@ -44,10 +46,12 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Tabs: the Gemini chat (Days 1–2), the sampling playground (Day 3), Roast My Code (Day 4), Mock Interviewer (Day 5), AI Millionaire (Day 6), "Can my phone run AI?" (Day 8), the offline summariser (Day 9), the on-device chat (Day 10) and the model bench (Day 11). */
+/** Tabs: the Gemini chat (Days 1–2), the sampling playground (Day 3), Roast My Code (Day 4), Mock Interviewer (Day 5), AI Millionaire (Day 6), "Can my phone run AI?" (Day 8), the offline summariser (Day 9), the on-device chat (Day 10), the model bench (Day 11) and the model download (Day 12). */
 @Composable
 fun AppScreens() {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    // Day 12's "Start chatting": the chat tab loads the downloaded model as soon as it opens.
+    var loadChatOnOpen by rememberSaveable { mutableStateOf(false) }
     // Keeps each tab's saved UI state (typed prompt, scroll) while the other tab is shown.
     val tabStateHolder = rememberSaveableStateHolder()
     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
@@ -99,6 +103,11 @@ fun AppScreens() {
                     onClick = { selectedTab = 8 },
                     text = { Text(stringResource(R.string.tab_bench)) },
                 )
+                Tab(
+                    selected = selectedTab == 9,
+                    onClick = { selectedTab = 9 },
+                    text = { Text(stringResource(R.string.tab_setup)) },
+                )
             }
             tabStateHolder.SaveableStateProvider(key = selectedTab) {
                 when (selectedTab) {
@@ -109,8 +118,12 @@ fun AppScreens() {
                     4 -> MillionaireRoot()
                     5 -> DeviceRoot()
                     6 -> SummaryRoot()
-                    7 -> LocalChatRoot()
-                    else -> BenchRoot()
+                    7 -> LocalChatRoot(loadOnOpen = loadChatOnOpen, onLoadRequested = { loadChatOnOpen = false })
+                    8 -> BenchRoot()
+                    else -> ModelSetupRoot(onStartChatting = {
+                        loadChatOnOpen = true
+                        selectedTab = 7
+                    })
                 }
             }
         }

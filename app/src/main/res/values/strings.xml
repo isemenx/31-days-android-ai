@@ -233,7 +233,7 @@
     <string name="local_loading">Loading… (this can take 10 seconds)</string>
     <string name="local_loaded">Gemma · %1$s · loaded in %2$,d ms</string>
     <string name="local_missing_title">No model on this phone yet</string>
-    <string name="local_missing_body">Download %1$s from huggingface.co/litert-community and copy it over USB:</string>
+    <string name="local_missing_body">Download it in the Model setup tab, or get %1$s from huggingface.co/litert-community and copy it over USB:</string>
     <string name="local_check_again">Check again</string>
     <string name="local_error_memory">Not enough free memory to load the model. Close other apps and tap Load again.</string>
     <string name="local_error_load">The model didn\'t load on the GPU or the CPU. Check that the file is a .litertlm model and tap Load again.</string>
@@ -278,4 +278,32 @@
     <string name="bench_failure">%1$s → %2$s</string>
     <string name="bench_no_answer">(no answer)</string>
     <string name="bench_best">best</string>
+
+    <!-- Day 12: "Model setup", the model downloads itself with WorkManager (presentation/setup). -->
+    <string name="tab_setup">Model setup</string>
+    <string name="modelsetup_title">Model setup</string>
+    <string name="modelsetup_model">%1$s · %2$,d MB</string>
+    <string name="modelsetup_needed">This feature needs a %1$,d MB AI model. It stays on your phone.</string>
+    <string name="modelsetup_wifi_only">Wi-Fi only</string>
+    <string name="modelsetup_download">Download</string>
+    <string name="modelsetup_waiting_wifi">Waiting for Wi-Fi…</string>
+    <string name="modelsetup_waiting_network">Waiting for network…</string>
+    <string name="modelsetup_waiting_retry">A network error stopped try %1$d of 5. The download goes on from the same point.</string>
+    <string name="modelsetup_downloading">Downloading the model</string>
+    <string name="modelsetup_progress">%1$,d of %2$,d MB</string>
+    <string name="modelsetup_cancel">Cancel</string>
+    <string name="modelsetup_checking">Checking the file…</string>
+    <string name="modelsetup_ready">The model is on your phone</string>
+    <string name="modelsetup_ready_body">Checked against its SHA-256 hash. It loads without a network.</string>
+    <string name="modelsetup_start_chatting">Start chatting</string>
+    <string name="modelsetup_try_again">Try again</string>
+    <string name="modelsetup_error_space">Not enough space: free %1$,d MB and try again.</string>
+    <string name="modelsetup_error_damaged">The file was damaged, so it was deleted. Try again.</string>
+    <string name="modelsetup_error_network">Network problem after 5 tries: %1$s</string>
+    <string name="modelsetup_error_unknown">The download stopped with an unknown error.</string>
+    <string name="modelsetup_background_note">The download goes on in the background and shows a notification you can cancel.</string>
+    <string name="download_channel">Model download</string>
+    <string name="download_title">Downloading the AI model</string>
+    <string name="download_progress">%1$d of %2$d MB</string>
+    <string name="download_cancel">Cancel</string>
 </resources>

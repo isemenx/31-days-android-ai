@@ -19,7 +19,10 @@ import com.isem.thirtyonedaysofandroidai.data.Interview
 import com.isem.thirtyonedaysofandroidai.data.FirebaseQuizSource
 import com.isem.thirtyonedaysofandroidai.data.LOCAL_TAG
 import com.isem.thirtyonedaysofandroidai.data.LocalLlm
-import com.isem.thirtyonedaysofandroidai.data.localModelFile
+import com.isem.thirtyonedaysofandroidai.data.modelFile
+import com.isem.thirtyonedaysofandroidai.data.WorkManagerDownloader
+import com.isem.thirtyonedaysofandroidai.domain.ModelDownloader
+import com.isem.thirtyonedaysofandroidai.presentation.setup.ModelSetupViewModel
 import com.isem.thirtyonedaysofandroidai.data.QUIZ_TAG
 import com.isem.thirtyonedaysofandroidai.data.modelFor
 import com.isem.thirtyonedaysofandroidai.domain.CloudSummarizer
@@ -73,6 +76,8 @@ val dataModule = module {
     factory<OnDeviceLlm> { LocalLlm(androidContext()) }
     // Day 11: one model in memory for the whole app, shared by the chat and the bench.
     single { ModelSlot() }
+    // Day 12: the model downloads itself in the background with WorkManager.
+    single<ModelDownloader> { WorkManagerDownloader(androidContext()) }
 }
 
 val presentationModule = module {
@@ -90,7 +95,7 @@ val presentationModule = module {
     }
     viewModel {
         LocalChatViewModel(
-            llm = get(), modelFile = localModelFile(androidContext()), background = Dispatchers.IO,
+            llm = get(), modelFile = modelFile(androidContext()), background = Dispatchers.IO,
             now = SystemClock::elapsedRealtime, slot = get(), log = { Log.d(LOCAL_TAG, it) },
         )
     }
@@ -103,6 +108,7 @@ val presentationModule = module {
             slot = get(), log = { Log.d(BENCH_TAG, it) },
         )
     }
+    viewModel { ModelSetupViewModel(downloader = get()) }
 }
 
 val appModules = listOf(dataModule, presentationModule)

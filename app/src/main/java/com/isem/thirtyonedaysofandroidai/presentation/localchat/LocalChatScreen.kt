@@ -47,8 +47,19 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
-fun LocalChatRoot(viewModel: LocalChatViewModel = koinViewModel()) {
+fun LocalChatRoot(
+    loadOnOpen: Boolean = false,
+    onLoadRequested: () -> Unit = {},
+    viewModel: LocalChatViewModel = koinViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // Day 12: "Start chatting" on Model setup opens this tab and loads the downloaded model.
+    LaunchedEffect(loadOnOpen) {
+        if (loadOnOpen) {
+            viewModel.load()
+            onLoadRequested()
+        }
+    }
     LocalChatScreen(
         state = state,
         onLoad = viewModel::load,
