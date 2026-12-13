@@ -30,6 +30,7 @@ import com.isem.thirtyonedaysofandroidai.presentation.localchat.LocalChatRoot
 import com.isem.thirtyonedaysofandroidai.presentation.millionaire.MillionaireRoot
 import com.isem.thirtyonedaysofandroidai.presentation.roast.RoastRoot
 import com.isem.thirtyonedaysofandroidai.presentation.sampling.SamplingRoot
+import com.isem.thirtyonedaysofandroidai.presentation.harness.HarnessRoot
 import com.isem.thirtyonedaysofandroidai.presentation.setup.ModelSetupRoot
 import com.isem.thirtyonedaysofandroidai.presentation.summary.SummaryRoot
 import com.isem.thirtyonedaysofandroidai.presentation.theme.ThirtyOneDaysOfAndroidAITheme
@@ -46,7 +47,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Tabs: the Gemini chat (Days 1–2), the sampling playground (Day 3), Roast My Code (Day 4), Mock Interviewer (Day 5), AI Millionaire (Day 6), "Can my phone run AI?" (Day 8), the offline summariser (Day 9), the on-device chat (Day 10), the model bench (Day 11) and the model download (Day 12). */
+/** Tabs: the Gemini chat (Days 1–2), the sampling playground (Day 3), Roast My Code (Day 4), Mock Interviewer (Day 5), AI Millionaire (Day 6), "Can my phone run AI?" (Day 8), the offline summariser (Day 9), the on-device chat (Day 10), the model bench (Day 11), the model download (Day 12) and the harness (Day 13). */
 @Composable
 fun AppScreens() {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
@@ -108,6 +109,11 @@ fun AppScreens() {
                     onClick = { selectedTab = 9 },
                     text = { Text(stringResource(R.string.tab_setup)) },
                 )
+                Tab(
+                    selected = selectedTab == 10,
+                    onClick = { selectedTab = 10 },
+                    text = { Text(stringResource(R.string.tab_harness)) },
+                )
             }
             tabStateHolder.SaveableStateProvider(key = selectedTab) {
                 when (selectedTab) {
@@ -120,10 +126,11 @@ fun AppScreens() {
                     6 -> SummaryRoot()
                     7 -> LocalChatRoot(loadOnOpen = loadChatOnOpen, onLoadRequested = { loadChatOnOpen = false })
                     8 -> BenchRoot()
-                    else -> ModelSetupRoot(onStartChatting = {
+                    9 -> ModelSetupRoot(onStartChatting = {
                         loadChatOnOpen = true
                         selectedTab = 7
                     })
+                    else -> HarnessRoot()
                 }
             }
         }

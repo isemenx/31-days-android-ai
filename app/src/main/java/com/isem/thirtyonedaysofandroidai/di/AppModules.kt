@@ -4,6 +4,12 @@ import android.os.SystemClock
 import android.util.Log
 import com.isem.thirtyonedaysofandroidai.data.AndroidConnectivity
 import com.isem.thirtyonedaysofandroidai.data.BENCH_TAG
+import com.isem.thirtyonedaysofandroidai.data.CloudEngine
+import com.isem.thirtyonedaysofandroidai.data.HARNESS_TAG
+import com.isem.thirtyonedaysofandroidai.data.modelName
+import com.isem.thirtyonedaysofandroidai.data.thermalStatus
+import com.isem.thirtyonedaysofandroidai.domain.DeviceEngine
+import com.isem.thirtyonedaysofandroidai.presentation.harness.HarnessViewModel
 import com.isem.thirtyonedaysofandroidai.data.findModelFiles
 import com.isem.thirtyonedaysofandroidai.data.modelsFolder
 import com.isem.thirtyonedaysofandroidai.data.pssMb
@@ -109,6 +115,23 @@ val presentationModule = module {
         )
     }
     viewModel { ModelSetupViewModel(downloader = get()) }
+    // Harness (Day 13): a fresh engine per run, each closed by runHarness before the next one starts.
+    viewModel {
+        val folder = modelsFolder(androidContext())
+        val context = androidContext()
+        HarnessViewModel(
+            findModels = { findModelFiles(folder) },
+            newDeviceEngine = { DeviceEngine(get<OnDeviceLlm>(), it) },
+            newCloudEngine = { CloudEngine() },
+            // The same name CloudEngine and safeModel() use, debug override included.
+            cloudName = modelName(),
+            background = Dispatchers.Default,
+            now = SystemClock::elapsedRealtime,
+            thermal = { thermalStatus(context) },
+            slot = get(),
+            log = { Log.d(HARNESS_TAG, it) },
+        )
+    }
 }
 
 val appModules = listOf(dataModule, presentationModule)

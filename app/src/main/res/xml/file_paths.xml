@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Shared images are written to these cache folders (see presentation/share/ShareImage.kt). -->
+<!-- Shared images (and the Day 13 CSV) are written to these cache folders (see presentation/share/ShareImage.kt). -->
 <paths>
     <cache-path name="roasts" path="roasts/" />
     <cache-path name="interviews" path="interviews/" />
     <cache-path name="millionaire" path="millionaire/" />
     <cache-path name="device" path="device/" />
+    <cache-path name="harness" path="harness/" />
 </paths>

@@ -17,6 +17,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.IconButtonDefaults
@@ -32,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -223,6 +225,20 @@ fun SendIconButton(
         modifier = modifier.size(56.dp),
     ) {
         Icon(painter = painterResource(R.drawable.ic_arrow_up), contentDescription = contentDescription)
+    }
+}
+
+/** A round tonal − or + for a number the user steps up and down (the Harness's runs per task, Day 13). */
+@Composable
+fun StepIconButton(
+    onClick: () -> Unit,
+    painter: Painter,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    FilledTonalIconButton(onClick = onClick, enabled = enabled, shape = CircleShape, modifier = modifier) {
+        Icon(painter = painter, contentDescription = contentDescription)
     }
 }
 

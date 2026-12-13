@@ -306,4 +306,32 @@
     <string name="download_title">Downloading the AI model</string>
     <string name="download_progress">%1$d of %2$d MB</string>
     <string name="download_cancel">Cancel</string>
+
+    <!-- Day 13: "Harness", the same tasks on the phone and in the cloud, measured the same way (presentation/harness). -->
+    <string name="tab_harness">Harness</string>
+    <string name="harness_title">Inference harness</string>
+    <string name="harness_intro">The same three tasks on the phone and in the cloud, measured the same way: one warm-up, then the runs below. Median for the typical case, p90 for the bad one.</string>
+    <string name="harness_engines">Engines</string>
+    <string name="harness_no_models">No .litertlm model on this phone, so only the cloud can run. Download one in Model setup.</string>
+    <string name="harness_check_again">Check again</string>
+    <string name="harness_runs">Runs per task</string>
+    <string name="harness_runs_fewer">One run fewer</string>
+    <string name="harness_runs_more">One run more</string>
+    <string name="harness_run">Run harness</string>
+    <string name="harness_stop">Stop the harness</string>
+    <string name="harness_stopped">Stopped. Only the engines that finished are below.</string>
+    <string name="harness_cold_start">Cold start</string>
+    <string name="harness_ms">%1$,d ms</string>
+    <string name="harness_not_ready">didn\'t get ready: %1$s</string>
+    <string name="harness_task">Task: %1$s</string>
+    <string name="harness_col_first">First token, ms\nmedian / p90</string>
+    <string name="harness_col_speed">Speed, tokens/s</string>
+    <string name="harness_col_total">Total, ms</string>
+    <string name="harness_col_errors">Errors</string>
+    <string name="harness_errors">%1$d/%2$d</string>
+    <string name="harness_copy">Copy CSV</string>
+    <string name="harness_copied">CSV copied</string>
+    <string name="harness_share">Share CSV</string>
+    <string name="harness_share_title">Share the harness runs</string>
+    <string name="harness_best">best</string>
 </resources>
