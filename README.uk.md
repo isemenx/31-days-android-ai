@@ -111,39 +111,41 @@ Softmax з температурою, далі Top-K і Top-P як чисті ф�
 
 <table>
 <tr>
-<td width="25%" valign="top">
+<td width="33%" valign="top">
 <img src="docs/images/day8-device.png" alt="Вкладка Device на Pixel 8 Pro: Gemini Nano не підтримується, Gemma 3 1B і Gemma 4 E2B вміщаються, Gemma 4 E4B впритул, і картка звіту" width="100%">
 <h3>День 8 · Навіщо AI на телефоні</h3>
 Читає RAM, сховище й чип, питає AICore про Gemini Nano і показує, які моделі вміщаються. На Pixel 8 Pro Nano недоступна, Gemma 4 E2B вміщається.
 </td>
-<td width="25%" valign="top">
+<td width="33%" valign="top">
 <img src="docs/images/day9-summariser.png" alt="Summariser: стаття, мітка хмари Gemini Nano isn't available on this phone і три пункти з часом перших слів і завершення" width="100%">
 <h3>День 9 · Готовий AI на телефоні</h3>
 Три пункти спершу від Gemini Nano, хмара як запасний варіант і мітка, хто відповів. Nano немає на жодному тестовому телефоні, тож відповідала хмара: 1,664 мс (медіана).
 </td>
-<td width="25%" valign="top">
+<td width="33%" valign="top">
 <img src="docs/images/day10-local-llm.png" alt="On-device chat: Gemma на GPU завантажена за 3,625 мс, зупинена відповідь, потім правильна відповідь на What did I just ask you about?" width="100%">
 <h3>День 10 · Власна модель</h3>
 Gemma 4 E2B (2.59 GB) на GPU телефона через LiteRT-LM: завантаження ≈ 2.8 с, перший токен за 460–908 мс, ≈ 14 токенів/с, і в airplane mode теж.
 </td>
-<td width="25%" valign="top">
+</tr>
+<tr>
+<td width="33%" valign="top">
 <img src="docs/images/day11-bench.png" alt="Model bench: gemma3-1b проти gemma-4-E2B з часом завантаження, пам'яттю, 5 з 10 проти 9 з 10 проб, швидкістю і проваленими пробами з відповідями" width="100%">
 <h3>День 11 · Щоб модель вмістилася</h3>
 Ті самі 10 проб, greedy: Gemma 3 1B (584 MB) проходить 5 при 30.9 токена/с, Gemma 4 E2B (2,588 MB) — 9 при 19.4. Половина проб за 23% розміру.
 </td>
-</tr>
-<tr>
-<td width="25%" valign="top">
+<td width="33%" valign="top">
 <img src="docs/images/day12-model-setup.png" alt="Model setup: модель завантажується, 1,004 з 2,588 MB, Cancel і перемикач Wi-Fi only" width="100%">
 <h3>День 12 · Доставити модель</h3>
 Завантажує модель на 2.6 GB через WorkManager і перевіряє SHA-256. Після airplane mode продовжує з місця зупинки (HTTP 206); на Wi-Fi усе завантаження зайняло 3 хв 12 с.
 </td>
-<td width="25%" valign="top">
+<td width="33%" valign="top">
 <img src="docs/images/day13-harness.png" alt="Harness в airplane mode: телефон відповідає на кожну задачу з 0 з 3 помилок, у хмари 3 з 3 помилок на кожній задачі" width="100%">
 <h3>День 13 · Стенд для вимірювань</h3>
 Один інтерфейс і один measure() для телефона й хмари: медіана й p90 на задачу, експорт у CSV. В airplane mode хмара падає 15 з 15 разів, застосунок — ні.
 </td>
-<td width="25%" valign="top">
+</tr>
+<tr>
+<td width="33%" valign="top">
 <img src="docs/images/day14-routing.png" alt="Вкладка Routing в airplane mode: запит на summary і мітка On this phone · offline над відповіддю" width="100%">
 <h3>День 14 · Гібридна маршрутизація й реліз</h3>
 Кожен запит іде на телефон або в хмару за цифрами Дня 13, з міткою, де і чому. Приватний текст ніколи не залишає телефон.
@@ -225,7 +227,7 @@ Cold start телефона — 2,208–3,469 мс; на LTE і в режимі 
 
 ## Тести
 
-176 JVM юніт-тестів: JUnit 5, AssertK, `kotlinx-coroutines-test`, fakes замість mocks.
+JVM юніт-тести: JUnit 5, AssertK, `kotlinx-coroutines-test`, fakes замість mocks. Вони покривають чисті правила (sampling, парсери, перевірки квізу, повтори, чи вміщається модель, стан завантаження, розрахунки harness, роутер) і кожну ViewModel.
 
 ```bash
 ./gradlew :app:testDebugUnitTest
@@ -237,8 +239,10 @@ Cold start телефона — 2,208–3,469 мс; на LTE і в режимі 
 
 ```text
 app/src/main/java/com/isem/thirtyonedaysofandroidai/
-├── domain/        чистий Kotlin: GeminiClient, Sampler, RoastParser, Interview, Quiz, Safe (AiError, withRetry)
-├── data/          Firebase AI Logic: FirebaseGeminiClient, Prompts, Interview, Quiz, Safe (toAiError, safeModel)
+├── domain/        чистий Kotlin: GeminiClient, Sampler, RoastParser, Interview, Quiz, Safe (AiError, withRetry),
+│                  Device, Summary, LocalChat, Bench, ModelSlot, ModelDownload, Harness, Router
+├── data/          Firebase AI Logic (FirebaseGeminiClient, Prompts, Safe: toAiError, safeModel), ML Kit GenAI
+│                  (Device, Summary), LiteRT-LM (LocalLlm), WorkManager (ModelDownload), DataStore (Router)
 ├── presentation/  MainActivity, пакет на кожну вкладку, спільні компоненти, share, тема
 └── di/            модулі Koin
 app/src/debug/     App Check debug provider, debug-перемикач назви моделі

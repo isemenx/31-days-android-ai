@@ -111,39 +111,41 @@ Days 8–14 move the AI onto the phone. The app checks what the phone can run (D
 
 <table>
 <tr>
-<td width="25%" valign="top">
+<td width="33%" valign="top">
 <img src="docs/images/day8-device.png" alt="Device tab on the Pixel 8 Pro: Gemini Nano not supported, Gemma 3 1B and Gemma 4 E2B fit, Gemma 4 E4B tight, and the report card" width="100%">
 <h3>Day 8 · Why on-device AI</h3>
 Reads RAM, storage and the chip, asks AICore about Gemini Nano and lists which models fit. On the Pixel 8 Pro Nano isn't available, Gemma 4 E2B fits.
 </td>
-<td width="25%" valign="top">
+<td width="33%" valign="top">
 <img src="docs/images/day9-summariser.png" alt="Summariser: an article, the cloud label Gemini Nano isn't available on this phone, and three bullets with first-words and done times" width="100%">
 <h3>Day 9 · Ready-made on-device AI</h3>
 Three bullets from Gemini Nano first, the cloud as a fallback, and a label saying which answered. No test phone has Nano, so the cloud answered in 1,664 ms (median).
 </td>
-<td width="25%" valign="top">
+<td width="33%" valign="top">
 <img src="docs/images/day10-local-llm.png" alt="On-device chat: Gemma on the GPU loaded in 3,625 ms, a stopped reply, then What did I just ask you about? answered correctly" width="100%">
 <h3>Day 10 · Run your own model</h3>
 Gemma 4 E2B (2.59 GB) on the phone's GPU with LiteRT-LM: loads in about 2.8 s, first token in 460–908 ms, about 14 tokens/s, also in airplane mode.
 </td>
-<td width="25%" valign="top">
+</tr>
+<tr>
+<td width="33%" valign="top">
 <img src="docs/images/day11-bench.png" alt="Model bench: gemma3-1b against gemma-4-E2B with load time, memory, 5 of 10 against 9 of 10 probes, speed, and the failed probes with answers" width="100%">
 <h3>Day 11 · Make models fit</h3>
 The same 10 probes, greedy: Gemma 3 1B (584 MB) passes 5 at 30.9 tokens/s, Gemma 4 E2B (2,588 MB) passes 9 at 19.4. Half the probes at 23% of the size.
 </td>
-</tr>
-<tr>
-<td width="25%" valign="top">
+<td width="33%" valign="top">
 <img src="docs/images/day12-model-setup.png" alt="Model setup: downloading the model, 1,004 of 2,588 MB, Cancel and the Wi-Fi only switch" width="100%">
 <h3>Day 12 · Ship a model</h3>
 Downloads the 2.6 GB model with WorkManager and checks its SHA-256. After airplane mode it resumed with HTTP 206 where it stopped; on Wi-Fi the whole download took 3 min 12 s.
 </td>
-<td width="25%" valign="top">
+<td width="33%" valign="top">
 <img src="docs/images/day13-harness.png" alt="Harness in airplane mode: the phone answers every task with 0 of 3 errors, the cloud shows 3 of 3 errors per task" width="100%">
 <h3>Day 13 · Build an inference harness</h3>
 One interface and one measure() for the phone and the cloud: median and p90 per task, exported as CSV. In airplane mode the cloud fails 15 of 15 runs, nothing crashes.
 </td>
-<td width="25%" valign="top">
+</tr>
+<tr>
+<td width="33%" valign="top">
 <img src="docs/images/day14-routing.png" alt="Routing tab in airplane mode: a summary request and the label On this phone · offline above the reply" width="100%">
 <h3>Day 14 · Hybrid routing, then ship</h3>
 Each request goes to the phone or the cloud by the Day 13 numbers, with a label saying where and why. Private text never leaves the phone.
@@ -225,7 +227,7 @@ The model name is `MODEL_NAME` in `app/src/main/java/com/isem/thirtyonedaysofand
 
 ## Tests
 
-176 JVM unit tests: JUnit 5, AssertK, `kotlinx-coroutines-test`, fakes instead of mocks.
+JVM unit tests: JUnit 5, AssertK, `kotlinx-coroutines-test`, fakes instead of mocks. They cover the pure rules (sampling, parsers, quiz checks, retries, model fit, the download state, the harness maths, the router) and every ViewModel.
 
 ```bash
 ./gradlew :app:testDebugUnitTest
@@ -237,8 +239,10 @@ The model name is `MODEL_NAME` in `app/src/main/java/com/isem/thirtyonedaysofand
 
 ```text
 app/src/main/java/com/isem/thirtyonedaysofandroidai/
-├── domain/        pure Kotlin: GeminiClient, Sampler, RoastParser, Interview, Quiz, Safe (AiError, withRetry)
-├── data/          Firebase AI Logic: FirebaseGeminiClient, Prompts, Interview, Quiz, Safe (toAiError, safeModel)
+├── domain/        pure Kotlin: GeminiClient, Sampler, RoastParser, Interview, Quiz, Safe (AiError, withRetry),
+│                  Device, Summary, LocalChat, Bench, ModelSlot, ModelDownload, Harness, Router
+├── data/          Firebase AI Logic (FirebaseGeminiClient, Prompts, Safe: toAiError, safeModel), ML Kit GenAI
+│                  (Device, Summary), LiteRT-LM (LocalLlm), WorkManager (ModelDownload), DataStore (Router)
 ├── presentation/  MainActivity, one package per tab, shared components, share, theme
 └── di/            Koin modules
 app/src/debug/     App Check debug provider, debug-only model-name switch
