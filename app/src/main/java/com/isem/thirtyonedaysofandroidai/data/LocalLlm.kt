@@ -56,8 +56,7 @@ class LocalLlm(private val context: Context) : OnDeviceLlm {
                 EngineConfig(
                     modelPath = model.path,
                     backend = choice,
-                    // Day 14: an explicit context for Gemma 4 E2B, so the router knows what fits
-                    // (RoutingRules). Other files (Day 11's 1B) keep the context they were built with.
+                    // Only Gemma 4 E2B gets MAX_TOKENS; other files keep the context they were built with.
                     maxNumTokens = MAX_TOKENS.takeIf { model.name == MODEL.fileName },
                     cacheDir = context.cacheDir.path,
                 ),

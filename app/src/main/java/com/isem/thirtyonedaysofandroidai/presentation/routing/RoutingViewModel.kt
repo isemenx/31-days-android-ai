@@ -82,7 +82,6 @@ class RoutingViewModel(
 
     fun setPrivate(private: Boolean) = _uiState.update { it.copy(private = private) }
 
-    /** Fills the field with Day 13's prompt for the chosen task, the one the rules were measured on. */
     /** Fills in one of three prepared prompts for the chosen task, a different one on every tap. */
     fun useExample() = _uiState.update { it.copy(prompt = nextExample(it.kind, it.prompt, random)) }
 

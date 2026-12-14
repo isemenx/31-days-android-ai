@@ -97,7 +97,7 @@ fun SecondaryButton(
 
 /**
  * A medium-emphasis action that opens something (Material 3's filled tonal button): green container,
- * a leading icon, 16dp corners, 48dp tall. The Routing tab's Settings and Route log (Day 14).
+ * a leading icon, 16dp corners, 48dp tall. The Routing tab's Settings, Route log and Try an example.
  */
 @Composable
 fun TonalButton(

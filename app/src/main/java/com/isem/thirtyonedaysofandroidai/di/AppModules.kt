@@ -68,33 +68,21 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import kotlin.random.Random
 
-/** Firebase-backed implementations of the domain interfaces. */
+/** Data-layer implementations of the domain interfaces (Firebase, ML Kit, LiteRT-LM, WorkManager, DataStore) and the shared ModelSlot. */
 val dataModule = module {
-    // The Gemini chat (Days 1–2) uses the model without a system instruction.
     single<GeminiClient> { FirebaseGeminiClient() }
-    // Roast My Code (Day 4): one model per style, each with its own system instruction.
     single { GeminiClientFactory { style -> FirebaseGeminiClient(modelFor(style)) } }
-    // Mock Interviewer (Day 5): one model per interview, its system instruction names the topic and level.
     single { InterviewChatFactory { topic, level -> FirebaseInterviewChat(Interview(modelFor(topic, level))) } }
-    // AI Millionaire (Day 6): JSON output with a schema for the questions, plain text for the hint.
     single<QuizSource> { FirebaseQuizSource() }
     single<HintClient> { FirebaseHintClient() }
-    // Day 7: checked before every request, so offline fails at once.
     single<Connectivity> { AndroidConnectivity(androidContext()) }
-    // "Can my phone run AI?" (Day 8): the phone's facts and AICore's answer about Gemini Nano.
     single<DeviceInfo> { AndroidDeviceInfo(androidContext()) }
     single<NanoChecker> { MlKitNanoChecker(androidContext()) }
-    // Offline summariser (Day 9): one Nano client per ViewModel, which closes it; the cloud is shared.
     factory<OnDeviceSummarizer> { NanoSummarizer(androidContext()) }
     single<CloudSummarizer> { FirebaseCloudSummarizer() }
-    // On-device chat (Day 10): one engine per ViewModel, which closes it. The ViewModel survives a
-    // rotation, so the model is not reloaded.
     factory<OnDeviceLlm> { LocalLlm(androidContext()) }
-    // Day 11: one model in memory for the whole app, shared by the chat and the bench.
     single { ModelSlot() }
-    // Day 12: the model downloads itself in the background with WorkManager.
     single<ModelDownloader> { WorkManagerDownloader(androidContext()) }
-    // Day 14: the "Use the cloud" setting, kept with DataStore.
     single<CloudPolicyStore> { DataStoreCloudPolicyStore(androidContext()) }
 }
 
@@ -117,7 +105,6 @@ val presentationModule = module {
             now = SystemClock::elapsedRealtime, slot = get(), log = { Log.d(LOCAL_TAG, it) },
         )
     }
-    // Model bench (Day 11): a new engine per model, closed by bench() before the next one loads.
     viewModel {
         val folder = modelsFolder(androidContext())
         BenchViewModel(
@@ -127,7 +114,6 @@ val presentationModule = module {
         )
     }
     viewModel { ModelSetupViewModel(downloader = get()) }
-    // Harness (Day 13): a fresh engine per run, each closed by runHarness before the next one starts.
     viewModel {
         val folder = modelsFolder(androidContext())
         val context = androidContext()
@@ -135,7 +121,6 @@ val presentationModule = module {
             findModels = { findModelFiles(folder) },
             newDeviceEngine = { DeviceEngine(get<OnDeviceLlm>(), it) },
             newCloudEngine = { CloudEngine() },
-            // The same name CloudEngine and safeModel() use, debug override included.
             cloudName = modelName(),
             background = Dispatchers.Default,
             now = SystemClock::elapsedRealtime,
@@ -144,7 +129,6 @@ val presentationModule = module {
             log = { Log.d(HARNESS_TAG, it) },
         )
     }
-    // Routing (Day 14): Day 13's engines behind the router, Gemma 4 E2B on the phone.
     viewModel {
         val context = androidContext()
         val file = modelFile(context)

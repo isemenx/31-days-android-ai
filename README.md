@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/banner.svg" alt="31 days Android + AI: one Android app that grows a feature a day, built with Kotlin, Jetpack Compose, Gemini and Firebase AI Logic" width="100%">
+  <img src="docs/images/banner.svg" alt="31 days Android + AI: one Android app that grows a feature a day, built with Kotlin, Jetpack Compose, Gemini, Gemma and Firebase AI Logic; Week 2 shipped, 14 of 31 days" width="100%">
 </p>
 
 <p align="center">
@@ -12,10 +12,15 @@ My build for the free [**31 Days of Android AI**](https://www.androidengineers.i
   <img src="docs/images/week1.svg" alt="Week 1, Your first AI app: Day 1 What an LLM really is, Day 2 Make it stream, Day 3 Control the randomness, Day 4 Steer the model, Day 5 Give your chat a memory, Day 6 Reliable output, Day 7 Production-safe, then ship" width="100%">
 </p>
 
+<p align="center">
+  <img src="docs/images/week2.svg" alt="Week 2, On-device AI: Day 8 Why on-device AI, Day 9 Ready-made on-device AI, Day 10 Run your own model, Day 11 Make models fit, Day 12 Ship a model, Day 13 Build an inference harness, Day 14 Hybrid routing, then ship" width="100%">
+</p>
+
 ## Contents
 
 - [What's inside](#whats-inside)
 - [Week 1, day by day](#week-1-day-by-day)
+- [Week 2, day by day](#week-2-day-by-day)
 - [Architecture](#architecture)
 - [Run it yourself](#run-it-yourself)
 - [Tests](#tests)
@@ -32,6 +37,13 @@ My build for the free [**31 Days of Android AI**](https://www.androidengineers.i
 | **Interview** | 5 | A five-question mock interview with a live token and cost meter and a scorecard that compares full memory with the last 3 turns | Multi-turn chat, history, token counting |
 | **Millionaire** | 6 | A quiz show on any topic: the model writes JSON by a schema, the app checks every question and shuffles the options | Structured output, validation |
 | **All tabs** | 7 | Every AI call has a 30 s timeout, retries temporary errors by itself and ends in a clear message with Retry | Errors and retries, App Check |
+| **Device** | 8 | Reads the phone's RAM, storage and chip, asks AICore about Gemini Nano and lists which on-device models fit | On-device feasibility |
+| **Summariser** | 9 | Sums up an article in 3 bullets with Gemini Nano and falls back to the cloud, saying which one answered | On-device first, cloud fallback |
+| **Local LLM** | 10 | A chat with Gemma 4 E2B running on the phone's GPU with LiteRT-LM, also in airplane mode | Running your own model |
+| **Model bench** | 11 | Runs every model file through the same probes and a speed test, and compares size, load time, accuracy and speed | Quantisation and model size |
+| **Model setup** | 12 | Downloads the 2.6 GB model in the background with WorkManager, resumes after a dropped network and checks SHA-256 | Shipping a model |
+| **Harness** | 13 | Measures the phone and the cloud the same way: cold start, first token, speed and total time per task, exported as CSV | Measuring inference |
+| **Routing** | 14 | Sends every request to the phone or the cloud by measured rules, labels where each answer ran and why, never sends private text to the cloud | Hybrid routing |
 
 ## Week 1, day by day
 
@@ -93,6 +105,94 @@ Days 4–6 each end with a card you can share as a PNG, drawn in Compose and rec
 | 20 fast taps | One request: Send was already disabled while a request runs | Still one request |
 | Blocked prompt | Nothing was blocked; the model refused in text | "That request was blocked. Try different words." |
 
+## Week 2, day by day
+
+Days 8–14 move the AI onto the phone. The app checks what the phone can run (Day 8), tries Gemini Nano first (Day 9), runs Gemma 4 E2B itself with LiteRT-LM (Day 10), compares model sizes (Day 11), downloads the model on its own (Day 12), measures phone and cloud the same way (Day 13) and finally routes each request between them (Day 14). The result is AI that works with no internet.
+
+<table>
+<tr>
+<td width="25%" valign="top">
+<img src="docs/images/day8-device.png" alt="Device tab on the Pixel 8 Pro: Gemini Nano not supported, Gemma 3 1B and Gemma 4 E2B fit, Gemma 4 E4B tight, and the report card" width="100%">
+<h3>Day 8 · Why on-device AI</h3>
+Reads RAM, storage and the chip, asks AICore about Gemini Nano and lists which models fit. On the Pixel 8 Pro Nano isn't available, Gemma 4 E2B fits.
+</td>
+<td width="25%" valign="top">
+<img src="docs/images/day9-summariser.png" alt="Summariser: an article, the cloud label Gemini Nano isn't available on this phone, and three bullets with first-words and done times" width="100%">
+<h3>Day 9 · Ready-made on-device AI</h3>
+Three bullets from Gemini Nano first, the cloud as a fallback, and a label saying which answered. No test phone has Nano, so the cloud answered in 1,664 ms (median).
+</td>
+<td width="25%" valign="top">
+<img src="docs/images/day10-local-llm.png" alt="On-device chat: Gemma on the GPU loaded in 3,625 ms, a stopped reply, then What did I just ask you about? answered correctly" width="100%">
+<h3>Day 10 · Run your own model</h3>
+Gemma 4 E2B (2.59 GB) on the phone's GPU with LiteRT-LM: loads in about 2.8 s, first token in 460–908 ms, about 14 tokens/s, also in airplane mode.
+</td>
+<td width="25%" valign="top">
+<img src="docs/images/day11-bench.png" alt="Model bench: gemma3-1b against gemma-4-E2B with load time, memory, 5 of 10 against 9 of 10 probes, speed, and the failed probes with answers" width="100%">
+<h3>Day 11 · Make models fit</h3>
+The same 10 probes, greedy: Gemma 3 1B (584 MB) passes 5 at 30.9 tokens/s, Gemma 4 E2B (2,588 MB) passes 9 at 19.4. Half the probes at 23% of the size.
+</td>
+</tr>
+<tr>
+<td width="25%" valign="top">
+<img src="docs/images/day12-model-setup.png" alt="Model setup: downloading the model, 1,004 of 2,588 MB, Cancel and the Wi-Fi only switch" width="100%">
+<h3>Day 12 · Ship a model</h3>
+Downloads the 2.6 GB model with WorkManager and checks its SHA-256. After airplane mode it resumed with HTTP 206 where it stopped; on Wi-Fi the whole download took 3 min 12 s.
+</td>
+<td width="25%" valign="top">
+<img src="docs/images/day13-harness.png" alt="Harness in airplane mode: the phone answers every task with 0 of 3 errors, the cloud shows 3 of 3 errors per task" width="100%">
+<h3>Day 13 · Build an inference harness</h3>
+One interface and one measure() for the phone and the cloud: median and p90 per task, exported as CSV. In airplane mode the cloud fails 15 of 15 runs, nothing crashes.
+</td>
+<td width="25%" valign="top">
+<img src="docs/images/day14-routing.png" alt="Routing tab in airplane mode: a summary request and the label On this phone · offline above the reply" width="100%">
+<h3>Day 14 · Hybrid routing, then ship</h3>
+Each request goes to the phone or the cloud by the Day 13 numbers, with a label saying where and why. Private text never leaves the phone.
+</td>
+</tr>
+</table>
+
+
+### Day 13: the harness table
+
+Pixel 8 Pro, charging, thermal status 0, 5 runs per task after one warm-up. Medians, with p90 for the first token (with 5 runs p90 is the slowest run).
+
+| Engine | Task | First token, median / p90 | Total time | Errors |
+|---|---|---|---|---|
+| Gemma 4 E2B on the phone (GPU) | short | 387 / 409 ms | 1,834 ms | 0/5 |
+| | summary | 695 / 766 ms | 8,868 ms | 0/5 |
+| | json | 396 / 400 ms | 3,204 ms | 0/5 |
+| gemini-3.5-flash-lite, Wi-Fi | short | 669 / 946 ms | 740 ms | 0/5 |
+| | summary | 582 / 1,605 ms | 854 ms | 0/5 |
+| | json | 521 / 571 ms | 585 ms | 1/5 (quota) |
+| gemini-3.5-flash-lite, LTE | short | 1,066 / 1,114 ms | 1,079 ms | 0/5 |
+| | summary | 960 / 1,198 ms | 1,329 ms | 0/5 |
+| | json | 879 / 915 ms | 891 ms | 0/5 |
+
+The phone's cold start was 2,208–3,469 ms; on LTE and in airplane mode its numbers moved by 1–6%. In airplane mode the cloud failed 15 of 15 runs with "offline", and nothing crashed. Compare total times, not tokens per second: the cloud sends its reply in 2–3 big chunks, so its speed only measures chunk size.
+
+### Day 14: the rules the router uses
+
+The table turns into two values in `RoutingRules`:
+
+- **The phone wins short answers and JSON** (`deviceWins = SHORT, JSON`): its first token comes in 387–396 ms, the cloud's in 521–669 ms on Wi-Fi and 879–1,066 ms on LTE.
+- **The cloud wins summaries**: done in 854 ms on Wi-Fi against 8,868 ms on the phone.
+- **The phone takes up to 3,000 input tokens** (`deviceMaxInputTokens`): the model gets a 4,096-token context and about 1,000 stay for the reply.
+
+Before those preferences come the hard rules: private text never goes to the cloud, offline uses the phone, "Use the cloud" (Never, Wi-Fi only, Allowed) is respected, and a missing model or a text too long for the phone goes to the cloud. A hot phone or battery saver also sends work to the cloud. If the first engine fails, the other one answers, but only if the rules allowed it for that request.
+
+Final check on the Pixel 8 Pro, one request per condition:
+
+| Condition | Request | Label |
+|---|---|---|
+| Wi-Fi | Summary | Cloud · better in the cloud for this task |
+| Mobile data, Wi-Fi only | Summary | On this phone · Wi-Fi only, on mobile data now |
+| Airplane mode | Short answer | On this phone · offline |
+| Private, on Wi-Fi | Summary | On this phone · private, stays on this phone |
+| Model deleted, on Wi-Fi | Short answer | Cloud · on-device model not ready |
+| Model deleted, airplane mode | Short answer | Blocked: "The on-device model isn't downloaded yet, and the cloud isn't available." with Download the model |
+
+Two labels surprised me and changed: mobile data with Wi-Fi only first said "cloud is off in settings", as if the setting were Never, and a private text too long for the phone said "the cloud isn't available" with a Settings button that couldn't help.
+
 ## Architecture
 
 <p align="center">
@@ -105,7 +205,7 @@ Days 4–6 each end with a card you can share as a PNG, drawn in Compose and rec
 - **Gemini via Firebase AI Logic.** The API key lives in Firebase, not in the app. App Check runs with the debug provider in debug builds and Play Integrity in release.
 - **Production-safe calls.** `toAiError()` turns every Firebase exception into one of eight `AiError`s; `withRetry` retries the temporary ones (offline, quota, busy server, timeout) 3 times with backoff and jitter.
 
-**Stack:** Kotlin 2.2 · Jetpack Compose (BOM 2026.02) with Material 3 · Firebase AI Logic (Firebase BOM 35.2) · Koin 4.2 · Coroutines · AGP 9.5 · minSdk 24.
+**Stack:** Kotlin 2.4 · Jetpack Compose (BOM 2026.02) with Material 3 · Firebase AI Logic (Firebase BOM 35.2) · LiteRT-LM 0.20 · ML Kit GenAI · WorkManager · DataStore · Koin 4.2 · Coroutines · AGP 9.5 · minSdk 26.
 
 ## Run it yourself
 
