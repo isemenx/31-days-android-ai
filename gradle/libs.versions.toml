@@ -17,6 +17,7 @@ orgJson = "20250517"
 mlkitGenaiSummarization = "1.0.0-beta1"
 litertlm = "0.20.1"
 work = "2.12.0"
+datastore = "1.3.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -46,6 +47,7 @@ junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform
 assertk = { group = "com.willowtreeapps.assertk", name = "assertk", version.ref = "assertk" }
 mlkit-genai-summarization = { group = "com.google.mlkit", name = "genai-summarization", version.ref = "mlkitGenaiSummarization" }
 androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "work" }
+androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
 litertlm-android = { group = "com.google.ai.edge.litertlm", name = "litertlm-android", version.ref = "litertlm" }
 koin-bom = { group = "io.insert-koin", name = "koin-bom", version.ref = "koinBom" }
 koin-android = { group = "io.insert-koin", name = "koin-android" }

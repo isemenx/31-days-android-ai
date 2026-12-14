@@ -1,6 +1,8 @@
 package com.isem.thirtyonedaysofandroidai.domain
 
 import assertk.assertThat
+import assertk.assertions.isFalse
+import assertk.assertions.isTrue
 import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
 import kotlinx.coroutines.test.runTest
@@ -40,5 +42,28 @@ class ModelSlotTest {
         slot.leave("chat")
         slot.take("chat") { released += "chat" }
         assertThat(released).containsExactly("chat", "bench")
+    }
+
+    @Test
+    fun `takeIfFree takes an empty slot and the next owner asks it to release`() = runTest {
+        assertThat(slot.takeIfFree("routing") { released += "routing" }).isTrue()
+        slot.take("bench") { released += "bench" }
+        assertThat(released).containsExactly("routing")
+    }
+
+    @Test
+    fun `takeIfFree leaves another holder alone and says so`() = runTest {
+        slot.take("bench") { released += "bench" }
+        assertThat(slot.takeIfFree("routing") { released += "routing" }).isFalse()
+        assertThat(released).isEmpty()
+        slot.take("chat") { released += "chat" }
+        assertThat(released).containsExactly("bench")
+    }
+
+    @Test
+    fun `takeIfFree by the holder itself keeps it`() = runTest {
+        slot.take("routing") { released += "routing" }
+        assertThat(slot.takeIfFree("routing") { released += "routing" }).isTrue()
+        assertThat(released).isEmpty()
     }
 }

@@ -19,7 +19,11 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -87,6 +91,35 @@ fun SecondaryButton(
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
         modifier = modifier.heightIn(min = minHeight),
     ) {
+        ProvideButtonText(content)
+    }
+}
+
+/**
+ * A medium-emphasis action that opens something (Material 3's filled tonal button): green container,
+ * a leading icon, 16dp corners, 48dp tall. The Routing tab's Settings and Route log (Day 14).
+ */
+@Composable
+fun TonalButton(
+    onClick: () -> Unit,
+    icon: Painter,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    FilledTonalButton(
+        onClick = onClick,
+        enabled = enabled,
+        shape = AppCornerShape,
+        colors = ButtonDefaults.filledTonalButtonColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+        modifier = modifier.heightIn(min = 48.dp),
+    ) {
+        Icon(painter = icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
         ProvideButtonText(content)
     }
 }
@@ -257,6 +290,18 @@ fun StopIconButton(
         modifier = modifier.size(56.dp),
     ) {
         Icon(painter = painterResource(R.drawable.ic_stop), contentDescription = contentDescription)
+    }
+}
+
+/** The back arrow of a sub-page inside a tab (the Routing tab's Settings and Route log). */
+@Composable
+fun BackIconButton(
+    onClick: () -> Unit,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+) {
+    IconButton(onClick = onClick, modifier = modifier) {
+        Icon(painter = painterResource(R.drawable.ic_arrow_back), contentDescription = contentDescription)
     }
 }
 

@@ -26,6 +26,16 @@ class ModelSlot {
         if (previous != null && previous.owner !== owner) previous.release.release()
     }
 
+    /**
+     * Makes [owner] the holder only if nobody else holds the slot, and says whether it did. For a load
+     * the user didn't ask for (the Routing tab opening, Day 14), which must not stop a running bench.
+     */
+    suspend fun takeIfFree(owner: Any, release: Release): Boolean = mutex.withLock {
+        val free = holder == null || holder?.owner === owner
+        if (free) holder = Holder(owner, release)
+        free
+    }
+
     /** [owner] closed its model: nobody needs to be asked any more. */
     suspend fun leave(owner: Any) {
         mutex.withLock { if (holder?.owner === owner) holder = null }

@@ -59,6 +59,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.guava)
     implementation(libs.litertlm.android)
     implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.datastore.preferences)
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)

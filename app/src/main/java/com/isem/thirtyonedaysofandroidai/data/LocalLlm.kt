@@ -29,6 +29,8 @@ val CHAT = SamplerConfig(topK = 40, topP = 0.95, temperature = 0.7)
 val GREEDY = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.1)
 
 private const val CHAT_INSTRUCTION = "You are a helpful assistant for Android developers. Answer in at most five sentences."
+/** Day 14: Gemma 4 E2B's context, prompt + reply, that the router plans for. The model supports up to 32k. */
+private const val MAX_TOKENS = 4096
 private const val BENCH_INSTRUCTION = "Answer briefly and exactly as asked."
 
 /** The course's `LocalLlm`: one LiteRT-LM engine, loaded once, and one conversation at a time. */
@@ -51,7 +53,14 @@ class LocalLlm(private val context: Context) : OnDeviceLlm {
         val start = SystemClock.elapsedRealtime()
         for ((name, choice) in listOf("GPU" to Backend.GPU(), "CPU" to Backend.CPU())) {
             val candidate = Engine(
-                EngineConfig(modelPath = model.path, backend = choice, cacheDir = context.cacheDir.path)
+                EngineConfig(
+                    modelPath = model.path,
+                    backend = choice,
+                    // Day 14: an explicit context for Gemma 4 E2B, so the router knows what fits
+                    // (RoutingRules). Other files (Day 11's 1B) keep the context they were built with.
+                    maxNumTokens = MAX_TOKENS.takeIf { model.name == MODEL.fileName },
+                    cacheDir = context.cacheDir.path,
+                ),
             )
             try {
                 candidate.initialize()

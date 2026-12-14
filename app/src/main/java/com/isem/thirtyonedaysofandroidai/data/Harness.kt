@@ -1,6 +1,7 @@
 package com.isem.thirtyonedaysofandroidai.data
 
 import android.content.Context
+import android.os.Build
 import android.os.PowerManager
 import com.google.firebase.ai.type.generationConfig
 import com.isem.thirtyonedaysofandroidai.domain.InferenceEngine
@@ -36,6 +37,13 @@ class CloudEngine : InferenceEngine {
     override fun close() = Unit
 }
 
-/** `PowerManager.currentThermalStatus`: 0 none, 1 light, 2 moderate, 3 severe and up. */
+/**
+ * `PowerManager.currentThermalStatus`: 0 none, 1 light, 2 moderate, 3 severe and up. The call exists
+ * from Android 10; minSdk is 26, so older phones report 0 instead of crashing (/verify, Day 14).
+ */
 fun thermalStatus(context: Context): Int =
-    context.getSystemService(PowerManager::class.java).currentThermalStatus
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        context.getSystemService(PowerManager::class.java).currentThermalStatus
+    } else {
+        PowerManager.THERMAL_STATUS_NONE
+    }

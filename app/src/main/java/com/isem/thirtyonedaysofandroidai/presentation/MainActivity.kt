@@ -31,6 +31,7 @@ import com.isem.thirtyonedaysofandroidai.presentation.millionaire.MillionaireRoo
 import com.isem.thirtyonedaysofandroidai.presentation.roast.RoastRoot
 import com.isem.thirtyonedaysofandroidai.presentation.sampling.SamplingRoot
 import com.isem.thirtyonedaysofandroidai.presentation.harness.HarnessRoot
+import com.isem.thirtyonedaysofandroidai.presentation.routing.RoutingRoot
 import com.isem.thirtyonedaysofandroidai.presentation.setup.ModelSetupRoot
 import com.isem.thirtyonedaysofandroidai.presentation.summary.SummaryRoot
 import com.isem.thirtyonedaysofandroidai.presentation.theme.ThirtyOneDaysOfAndroidAITheme
@@ -47,7 +48,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Tabs: the Gemini chat (Days 1–2), the sampling playground (Day 3), Roast My Code (Day 4), Mock Interviewer (Day 5), AI Millionaire (Day 6), "Can my phone run AI?" (Day 8), the offline summariser (Day 9), the on-device chat (Day 10), the model bench (Day 11), the model download (Day 12) and the harness (Day 13). */
+/** Tabs: the Gemini chat (Days 1–2), the sampling playground (Day 3), Roast My Code (Day 4), Mock Interviewer (Day 5), AI Millionaire (Day 6), "Can my phone run AI?" (Day 8), the offline summariser (Day 9), the on-device chat (Day 10), the model bench (Day 11), the model download (Day 12), the harness (Day 13) and routing routing (Day 14). */
 @Composable
 fun AppScreens() {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
@@ -114,6 +115,11 @@ fun AppScreens() {
                     onClick = { selectedTab = 10 },
                     text = { Text(stringResource(R.string.tab_harness)) },
                 )
+                Tab(
+                    selected = selectedTab == 11,
+                    onClick = { selectedTab = 11 },
+                    text = { Text(stringResource(R.string.tab_routing)) },
+                )
             }
             tabStateHolder.SaveableStateProvider(key = selectedTab) {
                 when (selectedTab) {
@@ -130,7 +136,8 @@ fun AppScreens() {
                         loadChatOnOpen = true
                         selectedTab = 7
                     })
-                    else -> HarnessRoot()
+                    10 -> HarnessRoot()
+                    else -> RoutingRoot(onOpenModelSetup = { selectedTab = 9 })
                 }
             }
         }

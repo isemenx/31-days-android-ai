@@ -6,6 +6,16 @@ import com.isem.thirtyonedaysofandroidai.data.AndroidConnectivity
 import com.isem.thirtyonedaysofandroidai.data.BENCH_TAG
 import com.isem.thirtyonedaysofandroidai.data.CloudEngine
 import com.isem.thirtyonedaysofandroidai.data.HARNESS_TAG
+import com.isem.thirtyonedaysofandroidai.data.DataStoreCloudPolicyStore
+import com.isem.thirtyonedaysofandroidai.data.MODEL
+import com.isem.thirtyonedaysofandroidai.data.ROUTER_TAG
+import com.isem.thirtyonedaysofandroidai.data.readConditions
+import com.isem.thirtyonedaysofandroidai.domain.CloudPolicyStore
+import com.isem.thirtyonedaysofandroidai.domain.DownloadState
+import com.isem.thirtyonedaysofandroidai.domain.ModelFile
+import com.isem.thirtyonedaysofandroidai.domain.RoutingRules
+import com.isem.thirtyonedaysofandroidai.presentation.routing.RoutingViewModel
+import kotlinx.coroutines.flow.map
 import com.isem.thirtyonedaysofandroidai.data.modelName
 import com.isem.thirtyonedaysofandroidai.data.thermalStatus
 import com.isem.thirtyonedaysofandroidai.domain.DeviceEngine
@@ -84,6 +94,8 @@ val dataModule = module {
     single { ModelSlot() }
     // Day 12: the model downloads itself in the background with WorkManager.
     single<ModelDownloader> { WorkManagerDownloader(androidContext()) }
+    // Day 14: the "Use the cloud" setting, kept with DataStore.
+    single<CloudPolicyStore> { DataStoreCloudPolicyStore(androidContext()) }
 }
 
 val presentationModule = module {
@@ -130,6 +142,24 @@ val presentationModule = module {
             thermal = { thermalStatus(context) },
             slot = get(),
             log = { Log.d(HARNESS_TAG, it) },
+        )
+    }
+    // Routing (Day 14): Day 13's engines behind the router, Gemma 4 E2B on the phone.
+    viewModel {
+        val context = androidContext()
+        val file = modelFile(context)
+        RoutingViewModel(
+            modelExists = { file.exists() },
+            modelReady = get<ModelDownloader>().status.map { it.state is DownloadState.Ready },
+            newDeviceEngine = { DeviceEngine(get<OnDeviceLlm>(), ModelFile(file, MODEL.sizeBytes)) },
+            cloud = CloudEngine(),
+            readConditions = { deviceReady, policy -> readConditions(context, deviceReady, policy) },
+            policyStore = get(),
+            rules = RoutingRules(),
+            background = Dispatchers.Default,
+            now = SystemClock::elapsedRealtime,
+            slot = get(),
+            log = { Log.d(ROUTER_TAG, it) },
         )
     }
 }
