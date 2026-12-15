@@ -50,6 +50,7 @@ import com.isem.thirtyonedaysofandroidai.domain.NanoStatus
 import com.isem.thirtyonedaysofandroidai.domain.biggestWith
 import com.isem.thirtyonedaysofandroidai.domain.catalogue
 import com.isem.thirtyonedaysofandroidai.domain.fitOf
+import com.isem.thirtyonedaysofandroidai.presentation.components.AppLabel
 import com.isem.thirtyonedaysofandroidai.presentation.components.AppCard
 import com.isem.thirtyonedaysofandroidai.presentation.components.PrimaryButton
 import com.isem.thirtyonedaysofandroidai.presentation.share.recordInto
@@ -330,13 +331,13 @@ private fun FitChip(fit: Fit) {
         TIGHT -> Triple(colors.tight, colors.onTight, R.string.fit_tight)
         NO_ROOM -> Triple(colors.noRoom, colors.onStatus, R.string.fit_no_room)
     }
-    Surface(shape = CircleShape, color = fill, contentColor = onFill) {
-        Text(
-            text = stringResource(text),
-            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-        )
-    }
+    AppLabel(
+        text = stringResource(text),
+        containerColor = fill,
+        contentColor = onFill,
+        fontWeight = FontWeight.Bold,
+        horizontalPadding = 14.dp,
+    )
 }
 
 /** The shareable card: the phone, the Nano badge and the biggest model that fits. */

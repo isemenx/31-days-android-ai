@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
@@ -41,6 +40,7 @@ import com.isem.thirtyonedaysofandroidai.domain.MAX_ON_DEVICE_TOKENS
 import com.isem.thirtyonedaysofandroidai.domain.SummarySource
 import com.isem.thirtyonedaysofandroidai.domain.bulletsOf
 import com.isem.thirtyonedaysofandroidai.domain.estimateTokens
+import com.isem.thirtyonedaysofandroidai.presentation.components.AppLabel
 import com.isem.thirtyonedaysofandroidai.presentation.components.AppCard
 import com.isem.thirtyonedaysofandroidai.presentation.components.AppTextField
 import com.isem.thirtyonedaysofandroidai.presentation.components.ErrorCard
@@ -139,28 +139,21 @@ private fun NanoStatus(nano: NanoState) {
         else -> colors.surfaceVariant to colors.onSurfaceVariant
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Surface(shape = CircleShape, color = container, contentColor = content) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier
-                    .heightIn(min = 36.dp)
-                    .padding(horizontal = 14.dp, vertical = 6.dp),
-            ) {
-                if (nano == NanoState.Checking) {
-                    CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = content)
-                }
-                Text(
-                    text = when (nano) {
-                        NanoState.Checking -> stringResource(R.string.summary_nano_checking)
-                        NanoState.Ready -> stringResource(R.string.summary_nano_ready)
-                        is NanoState.Downloading -> stringResource(R.string.summary_nano_downloading, (nano.progress * 100).toInt())
-                        NanoState.Unavailable -> stringResource(R.string.summary_nano_unavailable)
-                    },
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            }
-        }
+        AppLabel(
+            text = when (nano) {
+                NanoState.Checking -> stringResource(R.string.summary_nano_checking)
+                NanoState.Ready -> stringResource(R.string.summary_nano_ready)
+                is NanoState.Downloading -> stringResource(R.string.summary_nano_downloading, (nano.progress * 100).toInt())
+                NanoState.Unavailable -> stringResource(R.string.summary_nano_unavailable)
+            },
+            containerColor = container,
+            contentColor = content,
+            horizontalPadding = 14.dp,
+            minHeight = 36.dp,
+            leading = if (nano == NanoState.Checking) {
+                { CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = content) }
+            } else null,
+        )
         if (nano is NanoState.Downloading) {
             LinearProgressIndicator(progress = { nano.progress }, modifier = Modifier.fillMaxWidth())
         }

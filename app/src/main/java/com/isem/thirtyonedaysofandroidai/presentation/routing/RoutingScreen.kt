@@ -3,7 +3,6 @@ package com.isem.thirtyonedaysofandroidai.presentation.routing
 import android.app.Activity
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -18,7 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -64,6 +62,7 @@ import com.isem.thirtyonedaysofandroidai.domain.RoutingRules
 import com.isem.thirtyonedaysofandroidai.domain.Where
 import com.isem.thirtyonedaysofandroidai.domain.Why
 import com.isem.thirtyonedaysofandroidai.domain.estimateTokens
+import com.isem.thirtyonedaysofandroidai.presentation.components.AppLabel
 import com.isem.thirtyonedaysofandroidai.presentation.components.AppCard
 import com.isem.thirtyonedaysofandroidai.presentation.components.AppChip
 import com.isem.thirtyonedaysofandroidai.presentation.components.AppTextField
@@ -296,31 +295,22 @@ private fun ReplyCard(source: SourceLabel?, reply: String, isAnswering: Boolean)
 private fun SourceChip(source: SourceLabel) {
     val onPhone = source.where == Where.DEVICE
     val color = if (onPhone) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
-    Surface(
-        shape = CircleShape,
-        color = Color.Transparent,
-        border = BorderStroke(1.dp, color),
+    AppLabel(
+        text = stringResource(
+            if (onPhone) R.string.routing_source_device else R.string.routing_source_cloud,
+            source.why.text(),
+        ),
+        containerColor = Color.Transparent,
         contentColor = color,
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-        ) {
+        borderColor = color,
+        leading = {
             Icon(
                 painter = painterResource(if (onPhone) R.drawable.ic_phone else R.drawable.ic_cloud),
                 contentDescription = null,
                 modifier = Modifier.size(16.dp),
             )
-            Text(
-                text = stringResource(
-                    if (onPhone) R.string.routing_source_device else R.string.routing_source_cloud,
-                    source.why.text(),
-                ),
-                style = MaterialTheme.typography.labelLarge,
-            )
-        }
-    }
+        },
+    )
 }
 
 @Composable

@@ -264,6 +264,8 @@ fun AppLabel(
     contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
     borderColor: Color? = null,
     fontWeight: FontWeight? = null,
+    horizontalPadding: Dp = 12.dp,
+    minHeight: Dp = 0.dp,
     leading: (@Composable () -> Unit)? = null,
 ) {
     Surface(
@@ -276,7 +278,7 @@ fun AppLabel(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            modifier = Modifier.heightIn(min = minHeight).padding(horizontal = horizontalPadding, vertical = 6.dp),
         ) {
             leading?.invoke()
             Text(text, style = MaterialTheme.typography.labelLarge, fontWeight = fontWeight)
