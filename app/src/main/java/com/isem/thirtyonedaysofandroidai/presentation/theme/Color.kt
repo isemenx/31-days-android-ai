@@ -38,3 +38,11 @@ val BlueDarkContainer = Color(0xFF27355E)
 val RustLight = Color(0xFFF0A57C)
 val OnRustLight = Color(0xFF4A1C05)
 val RustDarkContainer = Color(0xFF7A3510)
+
+// Yaad (Day 15): the yellow "Please check:" card.
+val Amber = Color(0xFF8A6100)
+val AmberContainer = Color(0xFFFBEFC8)
+val OnAmberContainer = Color(0xFF3D2C00)
+val AmberLight = Color(0xFFF2C14E)
+val AmberDarkContainer = Color(0xFF45360E)
+val OnAmberDarkContainer = Color(0xFFF7E3A6)

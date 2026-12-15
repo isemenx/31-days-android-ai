@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Button
@@ -26,6 +27,11 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
@@ -152,19 +158,20 @@ private fun RowScope.ProvideButtonText(content: @Composable RowScope.() -> Unit)
     }
 }
 
-/** A white card with a thin border and no shadow. [borderColor] highlights it. */
+/** A white card with a thin border and no shadow. [borderColor] highlights it; [containerColor] tints it. */
 @Composable
 fun AppCard(
     modifier: Modifier = Modifier,
     borderColor: Color = MaterialTheme.colorScheme.outline,
     borderWidth: Dp = 1.dp,
     contentPadding: PaddingValues = PaddingValues(16.dp),
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLowest,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
         modifier = modifier,
         shape = AppCornerShape,
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        color = containerColor,
         border = BorderStroke(borderWidth, borderColor),
     ) {
         Column(modifier = Modifier.padding(contentPadding), content = content)
@@ -216,6 +223,9 @@ fun AppTextField(
     minLines: Int = 1,
     maxLines: Int = Int.MAX_VALUE,
     textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    isError: Boolean = false,
+    supportingText: String? = null,
 ) {
     val container = MaterialTheme.colorScheme.surfaceContainerLowest
     OutlinedTextField(
@@ -225,6 +235,9 @@ fun AppTextField(
         minLines = minLines,
         maxLines = maxLines,
         textStyle = textStyle,
+        keyboardOptions = keyboardOptions,
+        isError = isError,
+        supportingText = supportingText?.let { { Text(it) } },
         shape = AppCornerShape,
         placeholder = placeholder?.let { { Text(it, style = textStyle) } },
         label = label?.let { { Text(it) } },
@@ -237,6 +250,52 @@ fun AppTextField(
         ),
         modifier = modifier,
     )
+}
+
+/**
+ * A round label that only shows a state or a type (not a button, so not an [AppChip]): filled with
+ * [containerColor], or outlined with [borderColor] on a clear background. [leading] is an optional icon or spinner.
+ */
+@Composable
+fun AppLabel(
+    text: String,
+    modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
+    contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
+    borderColor: Color? = null,
+    fontWeight: FontWeight? = null,
+    leading: (@Composable () -> Unit)? = null,
+) {
+    Surface(
+        modifier = modifier,
+        shape = CircleShape,
+        color = containerColor,
+        contentColor = contentColor,
+        border = borderColor?.let { BorderStroke(1.dp, it) },
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+        ) {
+            leading?.invoke()
+            Text(text, style = MaterialTheme.typography.labelLarge, fontWeight = fontWeight)
+        }
+    }
+}
+
+/** A plain icon button (no fill), e.g. Close or Clear. [tint] defaults to the surrounding content colour. */
+@Composable
+fun PlainIconButton(
+    onClick: () -> Unit,
+    painter: Painter,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+    tint: Color = LocalContentColor.current,
+) {
+    IconButton(onClick = onClick, modifier = modifier) {
+        Icon(painter = painter, contentDescription = contentDescription, tint = tint)
+    }
 }
 
 /** The round green Send button with an up arrow. */

@@ -67,8 +67,17 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import kotlin.random.Random
+import com.isem.thirtyonedaysofandroidai.data.FirebasePhotoReader
+import com.isem.thirtyonedaysofandroidai.data.RoomNoteStore
+import com.isem.thirtyonedaysofandroidai.data.YAAD_TAG
+import com.isem.thirtyonedaysofandroidai.data.openNotesDb
+import com.isem.thirtyonedaysofandroidai.data.NotesDb
+import com.isem.thirtyonedaysofandroidai.domain.NoteStore
+import com.isem.thirtyonedaysofandroidai.domain.PhotoReader
+import com.isem.thirtyonedaysofandroidai.presentation.yaad.YaadViewModel
+import java.time.LocalDate
 
-/** Data-layer implementations of the domain interfaces (Firebase, ML Kit, LiteRT-LM, WorkManager, DataStore) and the shared ModelSlot. */
+/** Data-layer implementations of the domain interfaces (Firebase, ML Kit, LiteRT-LM, WorkManager, DataStore, Room) and the shared ModelSlot. */
 val dataModule = module {
     single<GeminiClient> { FirebaseGeminiClient() }
     single { GeminiClientFactory { style -> FirebaseGeminiClient(modelFor(style)) } }
@@ -84,6 +93,9 @@ val dataModule = module {
     single { ModelSlot() }
     single<ModelDownloader> { WorkManagerDownloader(androidContext()) }
     single<CloudPolicyStore> { DataStoreCloudPolicyStore(androidContext()) }
+    single { openNotesDb(androidContext()) }
+    single<NoteStore> { RoomNoteStore(get<NotesDb>().notes()) }
+    single<PhotoReader> { FirebasePhotoReader(androidContext()) }
 }
 
 val presentationModule = module {
@@ -144,6 +156,12 @@ val presentationModule = module {
             now = SystemClock::elapsedRealtime,
             slot = get(),
             log = { Log.d(ROUTER_TAG, it) },
+        )
+    }
+    viewModel {
+        YaadViewModel(
+            store = get(), reader = get(), connectivity = get(), today = LocalDate::now,
+            savedState = get(), log = { Log.d(YAAD_TAG, it) },
         )
     }
 }

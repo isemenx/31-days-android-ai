@@ -32,6 +32,7 @@ import com.isem.thirtyonedaysofandroidai.presentation.roast.RoastRoot
 import com.isem.thirtyonedaysofandroidai.presentation.sampling.SamplingRoot
 import com.isem.thirtyonedaysofandroidai.presentation.harness.HarnessRoot
 import com.isem.thirtyonedaysofandroidai.presentation.routing.RoutingRoot
+import com.isem.thirtyonedaysofandroidai.presentation.yaad.YaadRoot
 import com.isem.thirtyonedaysofandroidai.presentation.setup.ModelSetupRoot
 import com.isem.thirtyonedaysofandroidai.presentation.summary.SummaryRoot
 import com.isem.thirtyonedaysofandroidai.presentation.theme.ThirtyOneDaysOfAndroidAITheme
@@ -120,6 +121,11 @@ fun AppScreens() {
                     onClick = { selectedTab = 11 },
                     text = { Text(stringResource(R.string.tab_routing)) },
                 )
+                Tab(
+                    selected = selectedTab == 12,
+                    onClick = { selectedTab = 12 },
+                    text = { Text(stringResource(R.string.tab_yaad)) },
+                )
             }
             tabStateHolder.SaveableStateProvider(key = selectedTab) {
                 when (selectedTab) {
@@ -137,7 +143,8 @@ fun AppScreens() {
                         selectedTab = 7
                     })
                     10 -> HarnessRoot()
-                    else -> RoutingRoot(onOpenModelSetup = { selectedTab = 9 })
+                    11 -> RoutingRoot(onOpenModelSetup = { selectedTab = 9 })
+                    else -> YaadRoot()
                 }
             }
         }

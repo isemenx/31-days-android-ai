@@ -1,0 +1,111 @@
+package com.isem.thirtyonedaysofandroidai.presentation.yaad
+
+import android.content.Context
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.FileProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.scene.DialogSceneStrategy
+import androidx.navigation3.ui.NavDisplay
+import kotlinx.serialization.Serializable
+import org.koin.androidx.compose.koinViewModel
+import java.io.File
+
+// Navigation 3 inside the Yaad tab only: the tab row stays as it is, and Yaad, which grows through
+// Days 16–21, gets typed screens, its own back stack and system/predictive Back.
+
+/** The Yaad screens. The back stack is saved with the tab, so it survives rotation and process death. */
+@Serializable data object NotesKey : NavKey
+@Serializable data object ReviewKey : NavKey
+@Serializable data class PhotoKey(val path: String) : NavKey
+
+@Composable
+fun YaadRoot(viewModel: YaadViewModel = koinViewModel()) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    // The camera writes into our own file, which must outlive the app being killed while it is open.
+    var cameraUri by rememberSaveable { mutableStateOf<String?>(null) }
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { taken ->
+        val uri = cameraUri
+        if (taken && uri != null) viewModel.read(uri, PhotoSource.CAMERA)
+    }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) viewModel.read(uri.toString(), PhotoSource.GALLERY)
+    }
+    val takePhoto = {
+        val uri = snapUri(context)
+        cameraUri = uri.toString()
+        camera.launch(uri)
+    }
+    val choosePhoto = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+
+    val backStack = rememberNavBackStack(NotesKey)
+    // The Review screen follows the step: it opens with a result and closes after Save or Discard.
+    val reviewing = state.step is YaadStep.Review || state.step is YaadStep.Unreadable
+    LaunchedEffect(reviewing) {
+        if (reviewing && ReviewKey !in backStack) backStack.add(ReviewKey)
+        if (!reviewing) backStack.removeAll { it != NotesKey }
+    }
+    val dialogs = remember { DialogSceneStrategy<NavKey>() }
+
+    NavDisplay(
+        backStack = backStack,
+        // Back on Review is Discard; on the zoomed photo it closes the photo.
+        onBack = { if (backStack.lastOrNull() == ReviewKey) viewModel.discard() else backStack.removeLastOrNull() },
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
+        sceneStrategies = listOf(dialogs),
+        entryProvider = entryProvider {
+            entry<NotesKey> {
+                NotesScreen(
+                    state = state,
+                    onTakePhoto = takePhoto,
+                    onChoosePhoto = choosePhoto,
+                    onRetry = viewModel::retry,
+                )
+            }
+            entry<ReviewKey> {
+                ReviewScreen(
+                    step = state.step,
+                    sizes = state.sizes,
+                    onEdit = viewModel::edit,
+                    onSave = viewModel::save,
+                    onDiscard = viewModel::discard,
+                    onRetake = {
+                        viewModel.discard()
+                        if (state.lastSource == PhotoSource.GALLERY) choosePhoto() else takePhoto()
+                    },
+                    onZoom = { path -> backStack.add(PhotoKey(path)) },
+                    onCompareSizes = viewModel::compareSizes,
+                )
+            }
+            entry<PhotoKey>(metadata = DialogSceneStrategy.dialog()) { key ->
+                PhotoZoom(path = key.path, onClose = { backStack.removeLastOrNull() })
+            }
+        },
+    )
+}
+
+/** A file in cacheDir/snaps for the camera, shared through the app's FileProvider. */
+private fun snapUri(context: Context): Uri {
+    val file = File(File(context.cacheDir, "snaps").apply { mkdirs() }, "snap.jpg")
+    return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+}
