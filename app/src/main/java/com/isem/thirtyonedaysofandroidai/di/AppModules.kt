@@ -75,6 +75,17 @@ import com.isem.thirtyonedaysofandroidai.data.NotesDb
 import com.isem.thirtyonedaysofandroidai.domain.NoteStore
 import com.isem.thirtyonedaysofandroidai.domain.PhotoReader
 import com.isem.thirtyonedaysofandroidai.presentation.yaad.YaadViewModel
+import com.isem.thirtyonedaysofandroidai.presentation.yaad.NoteViewModel
+import com.isem.thirtyonedaysofandroidai.presentation.yaad.MeaningLabViewModel
+import com.isem.thirtyonedaysofandroidai.BuildConfig
+import com.isem.thirtyonedaysofandroidai.data.EMBED_TAG
+import com.isem.thirtyonedaysofandroidai.data.LiteRtEmbedder
+import com.isem.thirtyonedaysofandroidai.data.RoomPairStore
+import com.isem.thirtyonedaysofandroidai.data.embeddingFile
+import com.isem.thirtyonedaysofandroidai.domain.LimitStore
+import com.isem.thirtyonedaysofandroidai.domain.PairStore
+import com.isem.thirtyonedaysofandroidai.data.DataStoreLimitStore
+import com.isem.thirtyonedaysofandroidai.domain.TextEmbedder
 import java.time.LocalDate
 
 /** Data-layer implementations of the domain interfaces (Firebase, ML Kit, LiteRT-LM, WorkManager, DataStore, Room) and the shared ModelSlot. */
@@ -96,6 +107,9 @@ val dataModule = module {
     single { openNotesDb(androidContext()) }
     single<NoteStore> { RoomNoteStore(get<NotesDb>().notes()) }
     single<PhotoReader> { FirebasePhotoReader(androidContext()) }
+    single<TextEmbedder> { LiteRtEmbedder(embeddingFile(androidContext()), androidContext().cacheDir) }
+    single<PairStore> { RoomPairStore(get<NotesDb>().pairs()) }
+    single<LimitStore> { DataStoreLimitStore(androidContext()) }
 }
 
 val presentationModule = module {
@@ -161,8 +175,14 @@ val presentationModule = module {
     viewModel {
         YaadViewModel(
             store = get(), reader = get(), connectivity = get(), today = LocalDate::now,
-            savedState = get(), log = { Log.d(YAAD_TAG, it) },
+            savedState = get(), log = { Log.d(YAAD_TAG, it) }, releaseModel = { get<TextEmbedder>().close() },
         )
+    }
+    viewModel { (noteId: Long) ->
+        NoteViewModel(noteId = noteId, store = get(), embedder = get(), limits = get(), log = { Log.d(EMBED_TAG, it) })
+    }
+    viewModel {
+        MeaningLabViewModel(store = get(), embedder = get(), limits = get(), log = { Log.d(EMBED_TAG, it) }, logText = BuildConfig.DEBUG)
     }
 }
 

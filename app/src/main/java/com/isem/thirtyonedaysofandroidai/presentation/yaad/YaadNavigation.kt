@@ -1,19 +1,25 @@
 package com.isem.thirtyonedaysofandroidai.presentation.yaad
 
+import android.app.Activity
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
@@ -22,8 +28,10 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
+import com.isem.thirtyonedaysofandroidai.domain.EMBEDDING_FILE_NAME
 import kotlinx.serialization.Serializable
 import org.koin.androidx.compose.koinViewModel
+import org.koin.core.parameter.parametersOf
 import java.io.File
 
 // Navigation 3 inside the Yaad tab only: the tab row stays as it is, and Yaad, which grows through
@@ -33,6 +41,8 @@ import java.io.File
 @Serializable data object NotesKey : NavKey
 @Serializable data object ReviewKey : NavKey
 @Serializable data class PhotoKey(val path: String) : NavKey
+@Serializable data class NoteKey(val id: Long) : NavKey
+@Serializable data object MeaningLabKey : NavKey
 
 @Composable
 fun YaadRoot(viewModel: YaadViewModel = koinViewModel()) {
@@ -55,12 +65,32 @@ fun YaadRoot(viewModel: YaadViewModel = koinViewModel()) {
     }
     val choosePhoto = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
 
+    // Day 16: the embedding model closes when Yaad goes to the background or the tab is left.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val activity = LocalContext.current as? Activity
+    val currentViewModel by rememberUpdatedState(viewModel)
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP && activity?.isChangingConfigurations != true) currentViewModel.onBackground()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            if (activity?.isChangingConfigurations != true) currentViewModel.onBackground()
+        }
+    }
+    val adbCommand = "adb push $EMBEDDING_FILE_NAME /sdcard/Android/data/${context.packageName}/files/"
+
     val backStack = rememberNavBackStack(NotesKey)
     // The Review screen follows the step: it opens with a result and closes after Save or Discard.
     val reviewing = state.step is YaadStep.Review || state.step is YaadStep.Unreadable
     LaunchedEffect(reviewing) {
         if (reviewing && ReviewKey !in backStack) backStack.add(ReviewKey)
-        if (!reviewing) backStack.removeAll { it != NotesKey }
+        // After Save or Discard, Review and anything opened from it close; a note opened from the list stays.
+        if (!reviewing) {
+            val review = backStack.indexOf(ReviewKey)
+            if (review >= 0) while (backStack.size > review) backStack.removeAt(backStack.lastIndex)
+        }
     }
     val dialogs = remember { DialogSceneStrategy<NavKey>() }
 
@@ -80,6 +110,40 @@ fun YaadRoot(viewModel: YaadViewModel = koinViewModel()) {
                     onTakePhoto = takePhoto,
                     onChoosePhoto = choosePhoto,
                     onRetry = viewModel::retry,
+                    onOpenNote = { id -> backStack.add(NoteKey(id)) },
+                    onOpenLab = { backStack.add(MeaningLabKey) },
+                )
+            }
+            entry<NoteKey> { key ->
+                val noteViewModel: NoteViewModel = koinViewModel { parametersOf(key.id) }
+                val noteState by noteViewModel.uiState.collectAsStateWithLifecycle()
+                NoteScreen(
+                    state = noteState,
+                    adbCommand = adbCommand,
+                    onBack = { backStack.removeLastOrNull() },
+                    onZoom = { path -> backStack.add(PhotoKey(path)) },
+                    onOpenNote = { id -> backStack.add(NoteKey(id)) },
+                    onRefresh = noteViewModel::refresh,
+                )
+            }
+            entry<MeaningLabKey> {
+                val labViewModel: MeaningLabViewModel = koinViewModel()
+                val labState by labViewModel.uiState.collectAsStateWithLifecycle()
+                MeaningLabScreen(
+                    state = labState,
+                    adbCommand = adbCommand,
+                    onBack = { backStack.removeLastOrNull() },
+                    onA = labViewModel::onA,
+                    onB = labViewModel::onB,
+                    onCompare = labViewModel::compare,
+                    onRunTestPairs = labViewModel::runTestPairs,
+                    onSame = labViewModel::setSame,
+                    onClear = labViewModel::clearHistory,
+                    onCheckModel = labViewModel::checkModel,
+                    onRetry = labViewModel::retry,
+                    onLimit = labViewModel::setLimit,
+                    onUseSuggestedLimit = labViewModel::useSuggestedLimit,
+                    onRescoreAll = labViewModel::rescoreAll,
                 )
             }
             entry<ReviewKey> {

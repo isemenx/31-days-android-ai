@@ -33,6 +33,7 @@ class YaadViewModel(
     private val savedState: SavedStateHandle,
     private val random: Random = Random.Default,
     private val log: (String) -> Unit = {},
+    private val releaseModel: suspend () -> Unit = {},
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(YaadUiState())
@@ -44,6 +45,14 @@ class YaadViewModel(
     init {
         viewModelScope.launch { store.all().collect { notes -> _uiState.update { it.copy(notes = notes) } } }
         restore()
+    }
+
+    /**
+     * Day 16: lets the embedding model go when Yaad goes to the background or the tab is left. The
+     * next Similar notes or Compare loads it again.
+     */
+    fun onBackground() {
+        viewModelScope.launch { releaseModel() }
     }
 
     /** Reads a picked or taken photo. Ignored while another one is being read. */

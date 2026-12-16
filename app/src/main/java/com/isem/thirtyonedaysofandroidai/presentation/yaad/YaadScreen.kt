@@ -103,6 +103,8 @@ fun NotesScreen(
     onChoosePhoto: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenNote: (Long) -> Unit = {},
+    onOpenLab: () -> Unit = {},
 ) {
     val reading = state.step == YaadStep.Reading
     LazyColumn(
@@ -118,6 +120,11 @@ fun NotesScreen(
             )
         }
         item { SnapButton(enabled = !reading, onTakePhoto = onTakePhoto, onChoosePhoto = onChoosePhoto) }
+        item {
+            TonalButton(onClick = onOpenLab, icon = painterResource(R.drawable.ic_compare), modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.meaning_open))
+            }
+        }
         when (val step = state.step) {
             YaadStep.Reading -> item {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -141,7 +148,7 @@ fun NotesScreen(
                 )
             }
         } else {
-            items(state.notes, key = { it.id }) { note -> NoteRow(note) }
+            items(state.notes, key = { it.id }) { note -> NoteRow(note, onClick = { onOpenNote(note.id) }) }
         }
     }
 }
@@ -170,8 +177,8 @@ private fun SnapButton(enabled: Boolean, onTakePhoto: () -> Unit, onChoosePhoto:
 }
 
 @Composable
-private fun NoteRow(note: Note) {
-    AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
+private fun NoteRow(note: Note, onClick: () -> Unit) {
+    AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             PhotoThumb(path = note.photoPath, size = 56)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -191,12 +198,12 @@ private fun NoteRow(note: Note) {
 }
 
 @Composable
-private fun KindLabel(kind: NoteKind) {
+internal fun KindLabel(kind: NoteKind) {
     AppLabel(text = kind.label())
 }
 
 @Composable
-private fun NoteKind.label(): String = stringResource(
+internal fun NoteKind.label(): String = stringResource(
     when (this) {
         NoteKind.BILL -> R.string.yaad_kind_bill
         NoteKind.INVITE -> R.string.yaad_kind_invite
@@ -475,7 +482,7 @@ fun PhotoZoom(path: String, onClose: () -> Unit) {
 }
 
 @Composable
-private fun PhotoThumb(path: String?, size: Int) {
+internal fun PhotoThumb(path: String?, size: Int) {
     val photo = path?.let { rememberPhoto(it, maxSide = size * 3) }
     Box(
         modifier = Modifier.size(size.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
@@ -487,7 +494,7 @@ private fun PhotoThumb(path: String?, size: Int) {
 
 /** The app's copy of a photo, read off the main thread at about [maxSide] px. Null while loading or if missing. */
 @Composable
-private fun rememberPhoto(path: String, maxSide: Int): ImageBitmap? {
+internal fun rememberPhoto(path: String, maxSide: Int): ImageBitmap? {
     val photo by produceState<ImageBitmap?>(null, path, maxSide) {
         value = withContext(Dispatchers.IO) {
             runCatching {
