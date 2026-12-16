@@ -19,15 +19,22 @@ class HomeCatalogueTest {
     }
 
     @Test
-    fun `every tab but Home is opened by exactly one row`() {
-        val tabs = rows.mapNotNull { it.tab }
+    fun `every tab but Home is opened by a row`() {
+        val tabs = rows.mapNotNull { it.tab }.toSet()
         assertThat(tabs.sorted()).isEqualTo(AppTab.entries.filter { it != AppTab.HOME })
+    }
+
+    @Test
+    fun `only Yaad is opened by more than one row, and only by Week 3 days`() {
+        val shared = rows.filter { it.tab != null }.groupBy { it.tab }.filterValues { it.size > 1 }
+        assertThat(shared.keys.toList()).containsExactly(AppTab.YAAD)
+        assertThat(shared.getValue(AppTab.YAAD).all { it.days.first in 15..21 }).isTrue()
     }
 
     @Test
     fun `groups follow the course site`() {
         assertThat(COURSE.map { it.total }).containsExactly(7, 7, 7, 7, 3)
-        assertThat(COURSE.map { it.done }).containsExactly(7, 7, 1, 0, 0)
+        assertThat(COURSE.map { it.done }).containsExactly(7, 7, 2, 0, 0)
     }
 
     @Test
@@ -41,19 +48,20 @@ class HomeCatalogueTest {
         val day7 = rows.single { 7 in it.days }
         assertThat(day7.tab).isNull()
         assertThat(day7.done).isTrue()
-        assertThat(DAYS_DONE).isEqualTo(15)
+        assertThat(DAYS_DONE).isEqualTo(16)
     }
 
     @Test
-    fun `newest day is Day 15 and the current group is Week 3`() {
+    fun `newest day is Day 16 and the current group is Week 3`() {
+        assertThat(NEWEST.label).isEqualTo("16")
         assertThat(NEWEST.tab).isEqualTo(AppTab.YAAD)
         assertThat(CURRENT_GROUP.name).isEqualTo(R.string.home_week_3)
     }
 
     @Test
     fun `future days are not done and open nothing`() {
-        val future = rows.filter { it.days.first > 15 }
-        assertThat(future.size).isEqualTo(16)
+        val future = rows.filter { it.days.first > 16 }
+        assertThat(future.size).isEqualTo(15)
         assertThat(future.any { it.done || it.tab != null }).isFalse()
     }
 

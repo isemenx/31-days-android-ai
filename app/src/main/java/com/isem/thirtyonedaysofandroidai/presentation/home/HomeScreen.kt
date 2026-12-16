@@ -95,7 +95,7 @@ fun HomeScreen(onOpen: (AppTab) -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** The banner's card: hashtag, title, the current group, "15 / 31 days", 31 cells and Continue. */
+/** The banner's card: hashtag, title, the current group, "16 / 31 days", 31 cells and Continue. */
 @Composable
 private fun ProgressCard(onContinue: () -> Unit, modifier: Modifier = Modifier) {
     val dark = isDark()

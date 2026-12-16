@@ -7,6 +7,7 @@ import com.isem.thirtyonedaysofandroidai.presentation.AppTab
 /**
  * One row on Home: a course day (Days 1–2 share the Gemini tab, so they share a row).
  * [tab] is where it lives in the app; Day 7 has none ([done] without a tab) because it changed every tab.
+ * Yaad grows over Days 15–21, so each of those days opens the same tab from its own row.
  */
 data class CourseDay(
     val days: IntRange,
@@ -64,7 +65,7 @@ val COURSE: List<CourseGroup> = listOf(
         R.string.home_week_3, R.string.home_ships_3,
         listOf(
             CourseDay(15..15, R.string.home_day_15, R.string.home_tags_15, AppTab.YAAD),
-            day(16, R.string.home_day_16),
+            CourseDay(16..16, R.string.home_day_16, R.string.home_tags_16, AppTab.YAAD),
             day(17, R.string.home_day_17),
             day(18, R.string.home_day_18),
             day(19, R.string.home_day_19),
@@ -94,7 +95,7 @@ val COURSE: List<CourseGroup> = listOf(
     ),
 )
 
-/** Days finished so far: the last day of the last done row (15 after Day 15). */
+/** Days finished so far: the last day of the last done row (16 after Day 16). */
 val DAYS_DONE: Int = COURSE.flatMap { it.days }.filter { it.done }.maxOf { it.days.last }
 
 /** The newest day with a tab, for Continue and the "New" label. */

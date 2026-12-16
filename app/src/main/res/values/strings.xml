@@ -550,4 +550,5 @@
     <string name="home_tags_13">InferenceEngine · Tokens/sec</string>
     <string name="home_tags_14">Cloud vs device routing</string>
     <string name="home_tags_15">Multimodal input</string>
+    <string name="home_tags_16">Embeddings · Cosine similarity</string>
 </resources>
