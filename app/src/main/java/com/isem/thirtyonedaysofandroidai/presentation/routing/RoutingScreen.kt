@@ -5,7 +5,6 @@ import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -126,7 +125,6 @@ fun RoutingRoot(onOpenModelSetup: () -> Unit, viewModel: RoutingViewModel = koin
 }
 
 /** Day 14: the task, the text, Keep this private and Send; the answer with where it ran and why. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RoutingScreen(
     state: RoutingUiState,

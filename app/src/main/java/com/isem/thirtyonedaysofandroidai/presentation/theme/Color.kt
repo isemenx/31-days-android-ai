@@ -46,3 +46,7 @@ val OnAmberContainer = Color(0xFF3D2C00)
 val AmberLight = Color(0xFFF2C14E)
 val AmberDarkContainer = Color(0xFF45360E)
 val OnAmberDarkContainer = Color(0xFFF7E3A6)
+
+// Home: the progress card in the README banner's look (ink card, mint cells, pale blue-grey text).
+val Mint = Color(0xFF3DDC84)
+val BannerMuted = Color(0xFFC9D6E2)

@@ -10,7 +10,6 @@ import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -30,7 +29,6 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -212,7 +210,6 @@ private fun NoteKind.label(): String = stringResource(
  * Day 15, Screen 2: always shown before saving. The photo (tap to zoom), the editable fields, a yellow
  * "Please check:" card for what the model wasn't sure of, Save and Discard. An unreadable photo gets Retake.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ReviewScreen(
     step: YaadStep,
@@ -261,7 +258,6 @@ fun ReviewScreen(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ReviewFields(
     review: YaadStep.Review,
@@ -356,7 +352,6 @@ private fun PleaseCheckCard(unsure: List<String>) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DateField(date: String?, onDate: (String?) -> Unit) {
     var picking by rememberSaveable { mutableStateOf(false) }

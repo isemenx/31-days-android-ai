@@ -21,7 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.isem.thirtyonedaysofandroidai.R
+import com.isem.thirtyonedaysofandroidai.presentation.home.HomeScreen
 import com.isem.thirtyonedaysofandroidai.presentation.bench.BenchRoot
 import com.isem.thirtyonedaysofandroidai.presentation.device.DeviceRoot
 import com.isem.thirtyonedaysofandroidai.presentation.gemini.GeminiRoot
@@ -49,10 +49,17 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Tabs: the Gemini chat (Days 1–2), the sampling playground (Day 3), Roast My Code (Day 4), Mock Interviewer (Day 5), AI Millionaire (Day 6), "Can my phone run AI?" (Day 8), the offline summariser (Day 9), the on-device chat (Day 10), the model bench (Day 11), the model download (Day 12), the harness (Day 13) and the router (Day 14). */
+/**
+ * Tabs: Home (the start screen with every day), the Gemini chat (Days 1–2), the sampling playground (Day 3),
+ * Roast My Code (Day 4), Mock Interviewer (Day 5), AI Millionaire (Day 6), "Can my phone run AI?" (Day 8),
+ * the offline summariser (Day 9), the on-device chat (Day 10), the model bench (Day 11), the model download
+ * (Day 12), the harness (Day 13), the router (Day 14) and Yaad (Day 15). The app opens on Home.
+ */
 @Composable
 fun AppScreens() {
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var selectedIndex by rememberSaveable { mutableIntStateOf(AppTab.HOME.ordinal) }
+    val selected = AppTab.entries[selectedIndex]
+    val open = { tab: AppTab -> selectedIndex = tab.ordinal }
     // Day 12's "Start chatting": the chat tab loads the downloaded model as soon as it opens.
     var loadChatOnOpen by rememberSaveable { mutableStateOf(false) }
     // Keeps each tab's saved UI state (typed prompt, scroll) while the other tab is shown.
@@ -60,91 +67,34 @@ fun AppScreens() {
     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
             // Scrollable: fixed-width tabs broke labels like "Sampling" across two lines on a phone.
-            PrimaryScrollableTabRow(selectedTabIndex = selectedTab, edgePadding = 0.dp) {
-                Tab(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    text = { Text(stringResource(R.string.tab_gemini)) },
-                )
-                Tab(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    text = { Text(stringResource(R.string.tab_sampling)) },
-                )
-                Tab(
-                    selected = selectedTab == 2,
-                    onClick = { selectedTab = 2 },
-                    text = { Text(stringResource(R.string.tab_roast)) },
-                )
-                Tab(
-                    selected = selectedTab == 3,
-                    onClick = { selectedTab = 3 },
-                    text = { Text(stringResource(R.string.tab_interview)) },
-                )
-                Tab(
-                    selected = selectedTab == 4,
-                    onClick = { selectedTab = 4 },
-                    text = { Text(stringResource(R.string.tab_millionaire)) },
-                )
-                Tab(
-                    selected = selectedTab == 5,
-                    onClick = { selectedTab = 5 },
-                    text = { Text(stringResource(R.string.tab_device)) },
-                )
-                Tab(
-                    selected = selectedTab == 6,
-                    onClick = { selectedTab = 6 },
-                    text = { Text(stringResource(R.string.tab_summary)) },
-                )
-                Tab(
-                    selected = selectedTab == 7,
-                    onClick = { selectedTab = 7 },
-                    text = { Text(stringResource(R.string.tab_local)) },
-                )
-                Tab(
-                    selected = selectedTab == 8,
-                    onClick = { selectedTab = 8 },
-                    text = { Text(stringResource(R.string.tab_bench)) },
-                )
-                Tab(
-                    selected = selectedTab == 9,
-                    onClick = { selectedTab = 9 },
-                    text = { Text(stringResource(R.string.tab_setup)) },
-                )
-                Tab(
-                    selected = selectedTab == 10,
-                    onClick = { selectedTab = 10 },
-                    text = { Text(stringResource(R.string.tab_harness)) },
-                )
-                Tab(
-                    selected = selectedTab == 11,
-                    onClick = { selectedTab = 11 },
-                    text = { Text(stringResource(R.string.tab_routing)) },
-                )
-                Tab(
-                    selected = selectedTab == 12,
-                    onClick = { selectedTab = 12 },
-                    text = { Text(stringResource(R.string.tab_yaad)) },
-                )
+            PrimaryScrollableTabRow(selectedTabIndex = selectedIndex, edgePadding = 0.dp) {
+                AppTab.entries.forEach { tab ->
+                    Tab(
+                        selected = tab == selected,
+                        onClick = { open(tab) },
+                        text = { Text(stringResource(tab.label)) },
+                    )
+                }
             }
-            tabStateHolder.SaveableStateProvider(key = selectedTab) {
-                when (selectedTab) {
-                    0 -> GeminiRoot()
-                    1 -> SamplingRoot()
-                    2 -> RoastRoot()
-                    3 -> InterviewRoot()
-                    4 -> MillionaireRoot()
-                    5 -> DeviceRoot()
-                    6 -> SummaryRoot()
-                    7 -> LocalChatRoot(loadOnOpen = loadChatOnOpen, onLoadRequested = { loadChatOnOpen = false })
-                    8 -> BenchRoot()
-                    9 -> ModelSetupRoot(onStartChatting = {
+            tabStateHolder.SaveableStateProvider(key = selected.name) {
+                when (selected) {
+                    AppTab.HOME -> HomeScreen(onOpen = open)
+                    AppTab.GEMINI -> GeminiRoot()
+                    AppTab.SAMPLING -> SamplingRoot()
+                    AppTab.ROAST -> RoastRoot()
+                    AppTab.INTERVIEW -> InterviewRoot()
+                    AppTab.MILLIONAIRE -> MillionaireRoot()
+                    AppTab.DEVICE -> DeviceRoot()
+                    AppTab.SUMMARY -> SummaryRoot()
+                    AppTab.LOCAL -> LocalChatRoot(loadOnOpen = loadChatOnOpen, onLoadRequested = { loadChatOnOpen = false })
+                    AppTab.BENCH -> BenchRoot()
+                    AppTab.SETUP -> ModelSetupRoot(onStartChatting = {
                         loadChatOnOpen = true
-                        selectedTab = 7
+                        open(AppTab.LOCAL)
                     })
-                    10 -> HarnessRoot()
-                    11 -> RoutingRoot(onOpenModelSetup = { selectedTab = 9 })
-                    else -> YaadRoot()
+                    AppTab.HARNESS -> HarnessRoot()
+                    AppTab.ROUTING -> RoutingRoot(onOpenModelSetup = { open(AppTab.SETUP) })
+                    AppTab.YAAD -> YaadRoot()
                 }
             }
         }

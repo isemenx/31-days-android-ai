@@ -158,7 +158,10 @@ private fun RowScope.ProvideButtonText(content: @Composable RowScope.() -> Unit)
     }
 }
 
-/** A white card with a thin border and no shadow. [borderColor] highlights it; [containerColor] tints it. */
+/**
+ * A white card with a thin border and no shadow. [borderColor] highlights it; [containerColor] tints it.
+ * With [onClick] the whole card is one button, with the ripple clipped to its corners.
+ */
 @Composable
 fun AppCard(
     modifier: Modifier = Modifier,
@@ -166,15 +169,18 @@ fun AppCard(
     borderWidth: Dp = 1.dp,
     contentPadding: PaddingValues = PaddingValues(16.dp),
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLowest,
+    onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Surface(
-        modifier = modifier,
-        shape = AppCornerShape,
-        color = containerColor,
-        border = BorderStroke(borderWidth, borderColor),
-    ) {
-        Column(modifier = Modifier.padding(contentPadding), content = content)
+    val border = BorderStroke(borderWidth, borderColor)
+    if (onClick == null) {
+        Surface(modifier = modifier, shape = AppCornerShape, color = containerColor, border = border) {
+            Column(modifier = Modifier.padding(contentPadding), content = content)
+        }
+    } else {
+        Surface(onClick = onClick, modifier = modifier, shape = AppCornerShape, color = containerColor, border = border) {
+            Column(modifier = Modifier.padding(contentPadding), content = content)
+        }
     }
 }
 
