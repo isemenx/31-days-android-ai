@@ -43,6 +43,17 @@ import java.io.File
 @Serializable data class PhotoKey(val path: String) : NavKey
 @Serializable data class NoteKey(val id: Long) : NavKey
 @Serializable data object MeaningLabKey : NavKey
+@Serializable data object SearchKey : NavKey
+@Serializable data object SearchTestKey : NavKey
+
+/**
+ * Opens a note. If it is already on the stack (a note, its similar note, then the first note again),
+ * the stack goes back to that entry instead of growing, so Back never shows the same note twice.
+ */
+internal fun MutableList<NavKey>.openNote(id: Long) {
+    val open = lastIndexOf(NoteKey(id))
+    if (open < 0) add(NoteKey(id)) else while (size > open + 1) removeAt(lastIndex)
+}
 
 @Composable
 fun YaadRoot(viewModel: YaadViewModel = koinViewModel()) {
@@ -110,8 +121,42 @@ fun YaadRoot(viewModel: YaadViewModel = koinViewModel()) {
                     onTakePhoto = takePhoto,
                     onChoosePhoto = choosePhoto,
                     onRetry = viewModel::retry,
-                    onOpenNote = { id -> backStack.add(NoteKey(id)) },
+                    onOpenNote = { id -> backStack.openNote(id) },
                     onOpenLab = { backStack.add(MeaningLabKey) },
+                    onTypeNote = viewModel::typeNote,
+                    onOpenSearch = { backStack.add(SearchKey) },
+                )
+            }
+            entry<SearchKey> {
+                val searchViewModel: SearchViewModel = koinViewModel()
+                val searchState by searchViewModel.uiState.collectAsStateWithLifecycle()
+                SearchScreen(
+                    state = searchState,
+                    adbCommand = adbCommand,
+                    onBack = { backStack.removeLastOrNull() },
+                    onQuery = searchViewModel::onQuery,
+                    onMode = searchViewModel::onMode,
+                    onOpenNote = { id -> backStack.openNote(id) },
+                    onOpenTest = { backStack.add(SearchTestKey) },
+                    onCheckModel = searchViewModel::checkModel,
+                    onRetry = searchViewModel::retry,
+                )
+            }
+            entry<SearchTestKey> {
+                val testViewModel: SearchTestViewModel = koinViewModel()
+                val testState by testViewModel.uiState.collectAsStateWithLifecycle()
+                SearchTestScreen(
+                    state = testState,
+                    adbCommand = adbCommand,
+                    onBack = { backStack.removeLastOrNull() },
+                    onQuestion = testViewModel::onQuestion,
+                    onPickNote = testViewModel::pickNote,
+                    onAdd = testViewModel::add,
+                    onDelete = testViewModel::delete,
+                    onChunkSize = testViewModel::setChunkSize,
+                    onRebuild = testViewModel::rebuild,
+                    onRun = testViewModel::run,
+                    onCheckModel = testViewModel::checkModel,
                 )
             }
             entry<NoteKey> { key ->
@@ -122,7 +167,7 @@ fun YaadRoot(viewModel: YaadViewModel = koinViewModel()) {
                     adbCommand = adbCommand,
                     onBack = { backStack.removeLastOrNull() },
                     onZoom = { path -> backStack.add(PhotoKey(path)) },
-                    onOpenNote = { id -> backStack.add(NoteKey(id)) },
+                    onOpenNote = { id -> backStack.openNote(id) },
                     onRefresh = noteViewModel::refresh,
                 )
             }

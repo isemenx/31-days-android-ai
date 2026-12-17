@@ -12,6 +12,7 @@ import assertk.assertions.isTrue
 import com.isem.thirtyonedaysofandroidai.domain.AiError
 import com.isem.thirtyonedaysofandroidai.domain.AiException
 import com.isem.thirtyonedaysofandroidai.domain.FakeConnectivity
+import com.isem.thirtyonedaysofandroidai.domain.FakeIndexScheduler
 import com.isem.thirtyonedaysofandroidai.domain.Note
 import com.isem.thirtyonedaysofandroidai.domain.NoteKind
 import com.isem.thirtyonedaysofandroidai.domain.NoteStore
@@ -71,6 +72,7 @@ class YaadViewModelTest {
     private val store = FakeNoteStore()
     private val reader = FakePhotoReader()
     private val network = FakeConnectivity()
+    private val scheduler = FakeIndexScheduler()
     private val main = UnconfinedTestDispatcher()
     private val today = LocalDate.of(2026, 12, 15)
     private lateinit var savedState: SavedStateHandle
@@ -96,7 +98,7 @@ class YaadViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun newViewModel() = YaadViewModel(store, reader, network, { today }, savedState, Random(1))
+    private fun newViewModel() = YaadViewModel(store, reader, network, { today }, savedState, Random(1), scheduler = scheduler)
 
     private fun readBill(unsure: List<String> = listOf("84.20")) {
         reader.results.add(Result.success(PhotoResult.Read(bill, unsure)))
@@ -345,5 +347,62 @@ class YaadViewModelTest {
     fun `formatAmount drops a trailing zero`() {
         assertThat(formatAmount(42.0)).isEqualTo("42")
         assertThat(formatAmount(12.5)).isEqualTo("12.5")
+    }
+
+    // --- Typed notes and the search index ---
+
+    @Test
+    fun `a saved note goes into the search index`() {
+        readBill()
+        viewModel.save()
+        assertThat(store.notes.value.size).isEqualTo(1)
+        assertThat(scheduler.runs).containsExactly(false)
+    }
+
+    @Test
+    fun `Type a note opens an empty Review with no photo and no Gemini call`() {
+        network.online = false
+        viewModel.typeNote()
+        assertThat(review.draft).isEqualTo(ReviewDraft.typed())
+        assertThat(review.draft.typed).isTrue()
+        assertThat(review.unsure).isEmpty()
+        assertThat(reader.reads).isEmpty()
+    }
+
+    @Test
+    fun `an empty typed note can't be saved, a typed one is saved and indexed offline`() {
+        network.online = false
+        viewModel.typeNote()
+        assertThat(review.draft.canSave).isFalse()
+        viewModel.save()
+        assertThat(store.notes.value).isEmpty()
+
+        viewModel.edit { it.copy(title = "Passport", text = "Renew the passport before March") }
+        viewModel.save()
+        assertThat(state.step).isEqualTo(YaadStep.Idle)
+        assertThat(store.notes.value.single().title).isEqualTo("Passport")
+        assertThat(store.notes.value.single().photoPath).isNull()
+        assertThat(scheduler.runs).containsExactly(false)
+    }
+
+    @Test
+    fun `Type a note is ignored while a photo is read or reviewed`() {
+        reader.gate = CompletableDeferred()
+        reader.results.add(Result.success(PhotoResult.Read(bill, emptyList())))
+        viewModel.read("content://picked/1", PhotoSource.GALLERY)
+        viewModel.typeNote()
+        assertThat(state.step).isEqualTo(YaadStep.Reading)
+        reader.gate?.complete(Unit)
+        viewModel.typeNote()
+        assertThat(review.draft.title).isEqualTo("Electricity bill")
+    }
+
+    @Test
+    fun `a typed draft survives the system killing the app`() {
+        viewModel.typeNote()
+        viewModel.edit { it.copy(title = "Passport") }
+        val restored = newViewModel().uiState.value.step as YaadStep.Review
+        assertThat(restored.draft.title).isEqualTo("Passport")
+        assertThat(restored.draft.typed).isTrue()
     }
 }

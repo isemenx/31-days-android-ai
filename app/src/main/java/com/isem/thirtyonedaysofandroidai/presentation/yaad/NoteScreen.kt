@@ -183,7 +183,7 @@ private fun SimilarCard(note: Note, value: Float, onClick: () -> Unit) {
     val scoreCd = stringResource(R.string.yaad_similar_score_cd, score(value))
     AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (note.photoPath != null) PhotoThumb(path = note.photoPath, size = 44)
+            PhotoThumb(path = note.photoPath, kind = note.kind, size = 44)
             Text(
                 note.title,
                 style = MaterialTheme.typography.titleSmall,

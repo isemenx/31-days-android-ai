@@ -66,7 +66,7 @@ val COURSE: List<CourseGroup> = listOf(
         listOf(
             CourseDay(15..15, R.string.home_day_15, R.string.home_tags_15, AppTab.YAAD),
             CourseDay(16..16, R.string.home_day_16, R.string.home_tags_16, AppTab.YAAD),
-            day(17, R.string.home_day_17),
+            CourseDay(17..17, R.string.home_day_17, R.string.home_tags_17, AppTab.YAAD),
             day(18, R.string.home_day_18),
             day(19, R.string.home_day_19),
             day(20, R.string.home_day_20),
@@ -95,7 +95,7 @@ val COURSE: List<CourseGroup> = listOf(
     ),
 )
 
-/** Days finished so far: the last day of the last done row (16 after Day 16). */
+/** Days finished so far: the last day of the last row that has a tab or is marked done. */
 val DAYS_DONE: Int = COURSE.flatMap { it.days }.filter { it.done }.maxOf { it.days.last }
 
 /** The newest day with a tab, for Continue and the "New" label. */

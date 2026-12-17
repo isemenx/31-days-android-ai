@@ -37,6 +37,12 @@ data class ReviewDraft(
     val amountValue: Double? get() = amount.trim().replace(',', '.').toDoubleOrNull()
     val amountValid: Boolean get() = amount.isBlank() || (amountValue?.let { cleanAmount(it) } != null)
 
+    /** Typed by hand, not read from a photo, so nothing goes to Gemini. */
+    val typed: Boolean get() = photoPath == null && sourceUri == null
+
+    /** A typed note needs a title or some text; a read photo always has text. */
+    val canSave: Boolean get() = amountValid && (!typed || title.isNotBlank() || text.isNotBlank())
+
     fun toNote(): Note = Note(
         kind = kind,
         title = title.trim().ifBlank { "Untitled" },
@@ -48,6 +54,9 @@ data class ReviewDraft(
     )
 
     companion object {
+        /** An empty draft for "Type a note". */
+        fun typed() = ReviewDraft(NoteKind.OTHER, title = "", date = null, amount = "", todos = "", text = "", photoPath = null, sourceUri = null)
+
         fun of(note: Note, sourceUri: String?) = ReviewDraft(
             kind = note.kind,
             title = note.title,

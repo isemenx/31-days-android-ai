@@ -483,6 +483,55 @@
     <string name="meaning_no_model_title">No embedding model on this phone yet</string>
     <string name="meaning_no_model_body">Download embeddinggemma-2-text-270m.litertlm (165 MB) from litert-community on Hugging Face, then copy it over USB:</string>
     <string name="meaning_check_again">Check again</string>
+
+    <!-- Yaad search: Search notes, Test my search and Type a note (presentation/yaad). -->
+    <string name="yaad_type_note">Type a note</string>
+    <string name="search_open">Search notes</string>
+    <string name="search_title">Search</string>
+    <string name="search_intro">Finds notes by meaning and by words, on this phone.</string>
+    <string name="search_field">Search your notes</string>
+    <string name="search_mode_words">Words</string>
+    <string name="search_mode_meaning">Meaning</string>
+    <string name="search_mode_both">Both</string>
+    <string name="search_indexing">Indexing your notes…</string>
+    <string name="search_searching">Searching…</string>
+    <string name="search_empty">Nothing close to that. Try other words.</string>
+    <string name="search_failed">The search failed: %1$s</string>
+    <string name="search_meaning">meaning %1$s</string>
+    <plurals name="search_words">
+        <item quantity="one">%1$d word</item>
+        <item quantity="other">%1$d words</item>
+    </plurals>
+    <string name="search_hit_line">%1$s · %2$s</string>
+    <string name="search_test_open">Test my search</string>
+    <string name="search_test_title">Test my search</string>
+    <string name="search_test_intro">Your own questions, each with the note that answers it. Recall@5 counts the questions whose note comes back in the top 5.</string>
+    <string name="search_test_questions">Questions</string>
+    <string name="search_test_none">No questions yet. Ask the way you would really ask, not with words copied from the note.</string>
+    <string name="search_test_need_note">Save a note first: a question needs the note that answers it.</string>
+    <string name="search_test_question">Question</string>
+    <string name="search_test_pick">Pick the note that answers it</string>
+    <string name="search_test_add">Add the question</string>
+    <string name="search_test_delete">Delete the question</string>
+    <string name="search_test_answer">Answer: %1$s</string>
+    <string name="search_test_chunk">Chunk size</string>
+    <plurals name="search_test_chunks">
+        <item quantity="one">%1$d chunk in the index</item>
+        <item quantity="other">%1$d chunks in the index</item>
+    </plurals>
+    <string name="search_test_rebuild">Rebuild index</string>
+    <string name="search_test_run">Run</string>
+    <string name="search_test_running">Searching %1$d of %2$d…</string>
+    <string name="search_test_results">Results, chunk size %1$d</string>
+    <string name="search_test_mode">Search</string>
+    <string name="search_test_recall">Recall@5</string>
+    <string name="search_test_ms">ms per search</string>
+    <string name="search_test_found">%1$d of %2$d</string>
+    <string name="search_test_failed">Questions that failed</string>
+    <string name="search_test_failed_none">Every question found its note.</string>
+    <string name="search_test_top">Top 5: %1$s</string>
+    <string name="search_test_top_none">Top 5: nothing</string>
+    <string name="search_test_run_failed">The run failed: %1$s</string>
     <!-- Home: the start screen. Day titles, topics and week names are the course's (androidengineers.in/31-days-android-ai). -->
     <string name="home_hashtag">#31DAYSOFANDROIDAI</string>
     <string name="home_title">31 days Android + AI</string>
@@ -551,4 +600,5 @@
     <string name="home_tags_14">Cloud vs device routing</string>
     <string name="home_tags_15">Multimodal input</string>
     <string name="home_tags_16">Embeddings · Cosine similarity</string>
+    <string name="home_tags_17">Chunking · Vector search</string>
 </resources>

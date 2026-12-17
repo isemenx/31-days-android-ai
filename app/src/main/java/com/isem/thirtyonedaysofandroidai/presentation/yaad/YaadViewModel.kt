@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.isem.thirtyonedaysofandroidai.domain.AiError
 import com.isem.thirtyonedaysofandroidai.domain.Connectivity
+import com.isem.thirtyonedaysofandroidai.domain.IndexScheduler
 import com.isem.thirtyonedaysofandroidai.domain.NoteKind
 import com.isem.thirtyonedaysofandroidai.domain.NoteStore
 import com.isem.thirtyonedaysofandroidai.domain.PhotoReader
@@ -34,6 +35,8 @@ class YaadViewModel(
     private val random: Random = Random.Default,
     private val log: (String) -> Unit = {},
     private val releaseModel: suspend () -> Unit = {},
+    /** Puts each saved note into the search index in the background; null where search isn't wired. */
+    private val scheduler: IndexScheduler? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(YaadUiState())
@@ -63,6 +66,14 @@ class YaadViewModel(
         savedState[KEY_SOURCE] = source.name
         _uiState.update { it.copy(lastSource = source, sizes = SizeTest()) }
         start(uri)
+    }
+
+    /** Opens an empty Review with no photo for a typed note. Works offline: Gemini isn't asked. */
+    fun typeNote() {
+        val step = _uiState.value.step
+        if (step == YaadStep.Reading || step is YaadStep.Review) return
+        savedState[KEY_URI] = null
+        setStep(YaadStep.Review(ReviewDraft.typed(), unsure = emptyList()))
     }
 
     /** Reads the same photo again after an error. */
@@ -113,7 +124,7 @@ class YaadViewModel(
     /** Saves the edited note. A field that isn't a number keeps the page open. */
     fun save() {
         val review = _uiState.value.step as? YaadStep.Review ?: return
-        if (!review.draft.amountValid) return
+        if (!review.draft.amountValid || !review.draft.canSave) return
         val note = review.draft.toNote()
         sizeJob?.cancel()
         _uiState.update { it.copy(sizes = SizeTest()) }
@@ -121,6 +132,7 @@ class YaadViewModel(
         viewModelScope.launch {
             val id = store.insert(note)
             log("Saved note $id: kind=${note.kind.wire}")
+            scheduler?.indexSoon()
         }
     }
 

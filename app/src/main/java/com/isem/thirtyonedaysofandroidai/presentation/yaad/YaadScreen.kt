@@ -105,6 +105,8 @@ fun NotesScreen(
     modifier: Modifier = Modifier,
     onOpenNote: (Long) -> Unit = {},
     onOpenLab: () -> Unit = {},
+    onTypeNote: () -> Unit = {},
+    onOpenSearch: () -> Unit = {},
 ) {
     val reading = state.step == YaadStep.Reading
     LazyColumn(
@@ -119,7 +121,12 @@ fun NotesScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        item { SnapButton(enabled = !reading, onTakePhoto = onTakePhoto, onChoosePhoto = onChoosePhoto) }
+        item { SnapButton(enabled = !reading, onTakePhoto = onTakePhoto, onChoosePhoto = onChoosePhoto, onTypeNote = onTypeNote) }
+        item {
+            TonalButton(onClick = onOpenSearch, icon = painterResource(R.drawable.ic_search), modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.search_open))
+            }
+        }
         item {
             TonalButton(onClick = onOpenLab, icon = painterResource(R.drawable.ic_compare), modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.meaning_open))
@@ -154,7 +161,7 @@ fun NotesScreen(
 }
 
 @Composable
-private fun SnapButton(enabled: Boolean, onTakePhoto: () -> Unit, onChoosePhoto: () -> Unit) {
+private fun SnapButton(enabled: Boolean, onTakePhoto: () -> Unit, onChoosePhoto: () -> Unit, onTypeNote: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         PrimaryButton(onClick = { open = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
@@ -172,6 +179,11 @@ private fun SnapButton(enabled: Boolean, onTakePhoto: () -> Unit, onChoosePhoto:
                 leadingIcon = { Icon(painterResource(R.drawable.ic_photo_library), contentDescription = null) },
                 onClick = { open = false; onChoosePhoto() },
             )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.yaad_type_note)) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_edit), contentDescription = null) },
+                onClick = { open = false; onTypeNote() },
+            )
         }
     }
 }
@@ -180,7 +192,7 @@ private fun SnapButton(enabled: Boolean, onTakePhoto: () -> Unit, onChoosePhoto:
 private fun NoteRow(note: Note, onClick: () -> Unit) {
     AppCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            PhotoThumb(path = note.photoPath, size = 56)
+            PhotoThumb(path = note.photoPath, kind = note.kind, size = 56)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     note.title,
@@ -257,11 +269,14 @@ fun ReviewScreen(
             }
             else -> Unit
         }
-        Text(
-            stringResource(R.string.yaad_sent_to_gemini),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        // A typed note never goes to Gemini.
+        if ((step as? YaadStep.Review)?.draft?.typed != true) {
+            Text(
+                stringResource(R.string.yaad_sent_to_gemini),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -330,7 +345,7 @@ private fun ReviewFields(
         minLines = 3,
         modifier = Modifier.fillMaxWidth(),
     )
-    PrimaryButton(onClick = onSave, enabled = draft.amountValid, modifier = Modifier.fillMaxWidth()) {
+    PrimaryButton(onClick = onSave, enabled = draft.canSave, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.yaad_save))
     }
     SecondaryButton(onClick = onDiscard, modifier = Modifier.fillMaxWidth()) {
@@ -481,34 +496,70 @@ fun PhotoZoom(path: String, onClose: () -> Unit) {
     }
 }
 
+/**
+ * A note's square picture: its photo, or the icon of its kind when it has none (a typed note) or the
+ * file is gone. While a photo loads the square stays empty, so it doesn't flash the icon first.
+ */
 @Composable
-internal fun PhotoThumb(path: String?, size: Int) {
-    val photo = path?.let { rememberPhoto(it, maxSide = size * 3) }
+internal fun PhotoThumb(path: String?, kind: NoteKind, size: Int) {
+    val photo = path?.let { rememberPhotoLoad(it, maxSide = size * 3) } ?: PhotoLoad.Missing
+    // A tinted tile for the icon: surfaceVariant is the card's own colour in the dark theme.
+    val tile = if (photo == PhotoLoad.Missing) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
     Box(
-        modifier = Modifier.size(size.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+        modifier = Modifier.size(size.dp).clip(RoundedCornerShape(12.dp)).background(tile),
         contentAlignment = Alignment.Center,
     ) {
-        photo?.let { Image(it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+        when (photo) {
+            PhotoLoad.Loading -> Unit
+            is PhotoLoad.Loaded ->
+                Image(photo.bitmap, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            PhotoLoad.Missing -> Icon(
+                painterResource(kindIcon(kind)),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size((size * 0.5f).dp),
+            )
+        }
     }
 }
 
-/** The app's copy of a photo, read off the main thread at about [maxSide] px. Null while loading or if missing. */
+private fun kindIcon(kind: NoteKind): Int = when (kind) {
+    NoteKind.BILL -> R.drawable.ic_receipt
+    NoteKind.INVITE -> R.drawable.ic_event
+    NoteKind.WHITEBOARD -> R.drawable.ic_whiteboard
+    NoteKind.HANDWRITTEN -> R.drawable.ic_edit
+    NoteKind.OTHER -> R.drawable.ic_note
+}
+
+private sealed interface PhotoLoad {
+    data object Loading : PhotoLoad
+    data class Loaded(val bitmap: ImageBitmap) : PhotoLoad
+    data object Missing : PhotoLoad
+}
+
 @Composable
-internal fun rememberPhoto(path: String, maxSide: Int): ImageBitmap? {
-    val photo by produceState<ImageBitmap?>(null, path, maxSide) {
+private fun rememberPhotoLoad(path: String, maxSide: Int): PhotoLoad {
+    val photo by produceState<PhotoLoad>(PhotoLoad.Loading, path, maxSide) {
         value = withContext(Dispatchers.IO) {
             runCatching {
                 val file = File(path)
-                if (!file.exists()) return@runCatching null
-                ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
-                    val scale = maxSide.toFloat() / maxOf(info.size.width, info.size.height)
-                    if (scale < 1f) decoder.setTargetSize((info.size.width * scale).toInt(), (info.size.height * scale).toInt())
-                }.asImageBitmap()
-            }.getOrNull()
+                if (!file.exists()) return@runCatching PhotoLoad.Missing
+                PhotoLoad.Loaded(
+                    ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
+                        val scale = maxSide.toFloat() / maxOf(info.size.width, info.size.height)
+                        if (scale < 1f) decoder.setTargetSize((info.size.width * scale).toInt(), (info.size.height * scale).toInt())
+                    }.asImageBitmap(),
+                )
+            }.getOrDefault(PhotoLoad.Missing)
         }
     }
     return photo
 }
+
+/** The app's copy of a photo, read off the main thread at about [maxSide] px. Null while loading or if missing. */
+@Composable
+internal fun rememberPhoto(path: String, maxSide: Int): ImageBitmap? =
+    (rememberPhotoLoad(path, maxSide) as? PhotoLoad.Loaded)?.bitmap
 
 // --- Previews ---
 

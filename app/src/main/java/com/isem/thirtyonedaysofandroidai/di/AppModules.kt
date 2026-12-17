@@ -77,6 +77,21 @@ import com.isem.thirtyonedaysofandroidai.domain.PhotoReader
 import com.isem.thirtyonedaysofandroidai.presentation.yaad.YaadViewModel
 import com.isem.thirtyonedaysofandroidai.presentation.yaad.NoteViewModel
 import com.isem.thirtyonedaysofandroidai.presentation.yaad.MeaningLabViewModel
+import com.isem.thirtyonedaysofandroidai.presentation.yaad.SearchTestViewModel
+import com.isem.thirtyonedaysofandroidai.presentation.yaad.SearchViewModel
+import com.isem.thirtyonedaysofandroidai.data.DataStoreChunkSizeStore
+import com.isem.thirtyonedaysofandroidai.data.IndexDb
+import com.isem.thirtyonedaysofandroidai.data.RoomChunkStore
+import com.isem.thirtyonedaysofandroidai.data.RoomProbeStore
+import com.isem.thirtyonedaysofandroidai.data.SEARCH_TAG
+import com.isem.thirtyonedaysofandroidai.data.WorkManagerIndexScheduler
+import com.isem.thirtyonedaysofandroidai.data.openIndexDb
+import com.isem.thirtyonedaysofandroidai.domain.ChunkSizeStore
+import com.isem.thirtyonedaysofandroidai.domain.ChunkStore
+import com.isem.thirtyonedaysofandroidai.domain.IndexScheduler
+import com.isem.thirtyonedaysofandroidai.domain.NoteIndex
+import com.isem.thirtyonedaysofandroidai.domain.ProbeStore
+import kotlinx.coroutines.flow.first
 import com.isem.thirtyonedaysofandroidai.BuildConfig
 import com.isem.thirtyonedaysofandroidai.data.EMBED_TAG
 import com.isem.thirtyonedaysofandroidai.data.LiteRtEmbedder
@@ -110,6 +125,15 @@ val dataModule = module {
     single<TextEmbedder> { LiteRtEmbedder(embeddingFile(androidContext()), androidContext().cacheDir) }
     single<PairStore> { RoomPairStore(get<NotesDb>().pairs()) }
     single<LimitStore> { DataStoreLimitStore(androidContext()) }
+    single { openIndexDb(androidContext()) }
+    single<ChunkStore> { RoomChunkStore(get<IndexDb>().chunks()) }
+    single<ChunkSizeStore> { DataStoreChunkSizeStore(androidContext()) }
+    single<ProbeStore> { RoomProbeStore(get<NotesDb>().probes()) }
+    single<IndexScheduler> { WorkManagerIndexScheduler(androidContext()) }
+    single {
+        val sizes = get<ChunkSizeStore>()
+        NoteIndex(notes = get(), chunks = get(), embedder = get(), chunkSize = { sizes.size.first() })
+    }
 }
 
 val presentationModule = module {
@@ -176,6 +200,7 @@ val presentationModule = module {
         YaadViewModel(
             store = get(), reader = get(), connectivity = get(), today = LocalDate::now,
             savedState = get(), log = { Log.d(YAAD_TAG, it) }, releaseModel = { get<TextEmbedder>().close() },
+            scheduler = get(),
         )
     }
     viewModel { (noteId: Long) ->
@@ -183,6 +208,13 @@ val presentationModule = module {
     }
     viewModel {
         MeaningLabViewModel(store = get(), embedder = get(), limits = get(), log = { Log.d(EMBED_TAG, it) }, logText = BuildConfig.DEBUG)
+    }
+    viewModel { SearchViewModel(index = get(), notes = get(), embedder = get(), scheduler = get(), log = { Log.d(SEARCH_TAG, it) }) }
+    viewModel {
+        SearchTestViewModel(
+            index = get(), notes = get(), probes = get(), chunks = get(), chunkSizes = get(), embedder = get(),
+            scheduler = get(), now = SystemClock::elapsedRealtime, log = { Log.d(SEARCH_TAG, it) }, logText = BuildConfig.DEBUG,
+        )
     }
 }
 

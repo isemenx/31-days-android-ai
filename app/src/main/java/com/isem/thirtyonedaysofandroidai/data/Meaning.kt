@@ -153,7 +153,7 @@ class RoomPairStore(private val dao: PairDao, private val now: () -> Long = Syst
 
 // --- The limit, as the Meaning lab sets it ---
 
-private val Context.meaningSettings by preferencesDataStore(name = "meaning")
+internal val Context.meaningSettings by preferencesDataStore(name = "meaning")
 private val LIMIT_KEY = floatPreferencesKey("limit")
 
 class DataStoreLimitStore(private val context: Context) : LimitStore {
