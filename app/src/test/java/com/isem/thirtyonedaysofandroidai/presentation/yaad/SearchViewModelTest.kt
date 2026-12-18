@@ -55,9 +55,18 @@ class SearchViewModelTest {
     @AfterEach
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun TestScope.viewModel(model: FakeTextEmbedder = embedder): SearchViewModel {
+    private fun TestScope.viewModel(model: FakeTextEmbedder = embedder, query: String = ""): SearchViewModel {
         val index = NoteIndex(notes, chunks, model, { 600 }, dispatcher)
-        return SearchViewModel(index, notes, model, scheduler).also { runCurrent() }
+        return SearchViewModel(index, notes, model, scheduler, query = query).also { runCurrent() }
+    }
+
+    @Test
+    fun `Search instead opens with the question in the field and searches it at once`() = runTest(dispatcher) {
+        val vm = viewModel(query = "doctor")
+        assertThat(vm.uiState.value.query).isEqualTo("doctor")
+        // No 300 ms wait: runCurrent() in viewModel() has already searched.
+        assertThat(vm.uiState.value.searched).isTrue()
+        assertThat(vm.uiState.value.results.first().note.id).isEqualTo(1L)
     }
 
     @Test

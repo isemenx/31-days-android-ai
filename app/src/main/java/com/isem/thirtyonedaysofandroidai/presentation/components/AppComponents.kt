@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -232,6 +233,7 @@ fun AppTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     isError: Boolean = false,
     supportingText: String? = null,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
 ) {
     val container = MaterialTheme.colorScheme.surfaceContainerLowest
     OutlinedTextField(
@@ -242,6 +244,7 @@ fun AppTextField(
         maxLines = maxLines,
         textStyle = textStyle,
         keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
         isError = isError,
         supportingText = supportingText?.let { { Text(it) } },
         shape = AppCornerShape,

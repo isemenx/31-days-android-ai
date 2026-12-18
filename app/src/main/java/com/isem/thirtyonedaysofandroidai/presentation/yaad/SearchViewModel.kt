@@ -41,6 +41,7 @@ private data class SearchRequest(val query: String, val mode: SearchMode, val no
 /**
  * Search: waits 300 ms after the last key, and a new search cancels the old one. Opening it
  * catches the index up, so notes saved before the index existed become searchable too.
+ * [query] is what the field starts with (Ask's "Search instead"); it is searched at once.
  */
 @OptIn(FlowPreview::class)
 class SearchViewModel(
@@ -48,15 +49,16 @@ class SearchViewModel(
     private val notes: NoteStore,
     private val embedder: TextEmbedder,
     private val scheduler: IndexScheduler,
+    query: String = "",
     private val debounceMs: Long = 300,
     private val maxResults: Int = 10,
     private val log: (String) -> Unit = {},
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(SearchUiState(noModel = !embedder.isAvailable))
+    private val _uiState = MutableStateFlow(SearchUiState(query = query, noModel = !embedder.isAvailable))
     val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
 
-    private val requests = MutableStateFlow(SearchRequest("", SearchMode.BOTH, now = true, seq = 0))
+    private val requests = MutableStateFlow(SearchRequest(query, SearchMode.BOTH, now = true, seq = 0))
 
     init {
         if (embedder.isAvailable) scheduler.indexSoon()

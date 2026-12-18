@@ -532,6 +532,33 @@
     <string name="search_test_top">Top 5: %1$s</string>
     <string name="search_test_top_none">Top 5: nothing</string>
     <string name="search_test_run_failed">The run failed: %1$s</string>
+
+    <!-- Yaad Ask (Day 18): answers from the notes, with sources (presentation/yaad/AskScreen.kt). -->
+    <string name="ask_open">Ask your notes</string>
+    <string name="ask_title">Ask your notes</string>
+    <string name="ask_intro">Answers only from your notes, and shows where each fact came from. The search runs on this phone; the closest pieces of your notes go to Gemini.</string>
+    <string name="ask_examples">Try one:</string>
+    <string name="ask_example_1">When is my dentist appointment?</string>
+    <string name="ask_example_2">How much was my last receipt?</string>
+    <string name="ask_example_3">What goes into the borscht?</string>
+    <string name="ask_field">Ask a question</string>
+    <string name="ask_searching">Searching your notes…</string>
+    <plurals name="ask_reading">
+        <item quantity="one">Reading %1$d note…</item>
+        <item quantity="other">Reading %1$d notes…</item>
+    </plurals>
+    <string name="ask_from_notes">From your notes:</string>
+    <string name="ask_not_found_title">I couldn\'t find that in your notes</string>
+    <string name="ask_why_no_close_note">No note is close to this question.</string>
+    <string name="ask_why_not_in_sources">Your notes don\'t answer this.</string>
+    <string name="ask_why_no_checked_source">The answer had no source I could check.</string>
+    <string name="ask_search_instead">Search instead</string>
+    <plurals name="ask_sent">
+        <item quantity="one">%1$d piece of your notes was sent to Gemini.</item>
+        <item quantity="other">%1$d pieces of your notes were sent to Gemini.</item>
+    </plurals>
+    <string name="ask_try_again">Try again</string>
+    <string name="ask_quote_title">Quoted in your answer</string>
     <!-- Home: the start screen. Day titles, topics and week names are the course's (androidengineers.in/31-days-android-ai). -->
     <string name="home_hashtag">#31DAYSOFANDROIDAI</string>
     <string name="home_title">31 days Android + AI</string>
@@ -601,4 +628,5 @@
     <string name="home_tags_15">Multimodal input</string>
     <string name="home_tags_16">Embeddings · Cosine similarity</string>
     <string name="home_tags_17">Chunking · Vector search</string>
+    <string name="home_tags_18">Retrieval-augmented generation · Citations</string>
 </resources>

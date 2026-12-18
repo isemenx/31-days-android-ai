@@ -23,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,6 +33,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -40,6 +45,8 @@ import com.isem.thirtyonedaysofandroidai.R
 import com.isem.thirtyonedaysofandroidai.domain.DEFAULT_LIMIT
 import com.isem.thirtyonedaysofandroidai.domain.Note
 import com.isem.thirtyonedaysofandroidai.domain.NoteKind
+import com.isem.thirtyonedaysofandroidai.domain.QuoteMarks
+import com.isem.thirtyonedaysofandroidai.domain.quoteMarks
 import com.isem.thirtyonedaysofandroidai.presentation.components.AppCard
 import com.isem.thirtyonedaysofandroidai.presentation.components.AppLabel
 import com.isem.thirtyonedaysofandroidai.presentation.components.BackIconButton
@@ -63,6 +70,8 @@ fun NoteScreen(
     onOpenNote: (Long) -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Day 18: the words an Ask answer cited from this note, highlighted where they are. */
+    quote: String? = null,
 ) {
     Column(
         modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -80,7 +89,8 @@ fun NoteScreen(
         when {
             state.gone -> Text(stringResource(R.string.yaad_note_gone), style = MaterialTheme.typography.bodyLarge)
             note != null -> {
-                NoteBody(note, onZoom)
+                quote?.let { QuoteCard(it) }
+                NoteBody(note, onZoom, quote)
                 SimilarSection(state.similar, state.limit, adbCommand, onOpenNote, onRefresh)
             }
         }
@@ -88,7 +98,11 @@ fun NoteScreen(
 }
 
 @Composable
-private fun NoteBody(note: Note, onZoom: (String) -> Unit) {
+private fun NoteBody(note: Note, onZoom: (String) -> Unit, quote: String?) {
+    val todosShown = note.todosShown()
+    val marks = remember(note, quote) {
+        quote?.let { quoteMarks(note.title, note.date, note.text, todosShown, it) } ?: QuoteMarks()
+    }
     note.photoPath?.let { path ->
         val photo = rememberPhoto(path, maxSide = 1024)
         Box(
@@ -106,26 +120,64 @@ private fun NoteBody(note: Note, onZoom: (String) -> Unit) {
         }
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(note.title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+        Text(highlighted(note.title, marks.title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
         KindLabel(note.kind)
     }
     note.date?.let {
-        Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(highlighted(it, marks.date), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     note.amount?.let {
         Text(stringResource(R.string.yaad_note_amount, formatAmount(it)), style = MaterialTheme.typography.bodyLarge)
     }
-    if (note.todos.isNotBlank()) {
-        Labelled(stringResource(R.string.yaad_note_todos), note.todos.lines().filter { it.isNotBlank() }.joinToString("\n") { "• $it" })
-    }
-    if (note.text.isNotBlank()) Labelled(stringResource(R.string.yaad_note_text), note.text)
+    if (note.todos.isNotBlank()) Labelled(stringResource(R.string.yaad_note_todos), highlighted(todosShown, marks.todos))
+    if (note.text.isNotBlank()) Labelled(stringResource(R.string.yaad_note_text), highlighted(note.text, marks.text))
 }
 
+/** The to-dos as the screen shows them, one bullet a line. */
+private fun Note.todosShown(): String = todos.lines().filter { it.isNotBlank() }.joinToString("\n") { "• $it" }
+
 @Composable
-private fun Labelled(label: String, text: String) {
+private fun Labelled(label: String, text: AnnotatedString) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(text, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+/** [text] with [range] marked: the cited words, matched like the answer check (case and punctuation ignored). */
+@Composable
+private fun highlighted(text: String, range: IntRange?): AnnotatedString {
+    if (range == null) return AnnotatedString(text)
+    val mark = SpanStyle(
+        background = MaterialTheme.colorScheme.tertiaryContainer,
+        color = MaterialTheme.colorScheme.onTertiaryContainer,
+    )
+    return buildAnnotatedString {
+        append(text)
+        addStyle(mark, range.first, range.last + 1)
+    }
+}
+
+/** The quote the answer used, above the note, so it is clear why the note opened. */
+@Composable
+private fun QuoteCard(quote: String) {
+    AppCard(
+        modifier = Modifier.fillMaxWidth(),
+        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+        borderColor = MaterialTheme.colorScheme.tertiaryContainer,
+        contentPadding = PaddingValues(12.dp),
+    ) {
+        Text(
+            stringResource(R.string.ask_quote_title),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onTertiaryContainer,
+        )
+        Text(
+            "“$quote”",
+            style = MaterialTheme.typography.bodyLarge,
+            fontStyle = FontStyle.Italic,
+            color = MaterialTheme.colorScheme.onTertiaryContainer,
+        )
     }
 }
 
@@ -231,6 +283,41 @@ private fun NotePreview(similar: SimilarState) {
 @Preview(name = "Note, similar, dark", showBackground = true, heightDp = 900, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun NoteSimilarPreview() = NotePreview(SimilarState.Done(previewSimilar, hidden = 1))
+
+@Preview(name = "Note, quote from Ask", showBackground = true, heightDp = 900)
+@Composable
+private fun NoteQuotePreview() {
+    ThirtyOneDaysOfAndroidAITheme { Surface {
+        NoteScreen(
+            state = NoteUiState(note = previewNote, similar = SimilarState.Done(previewSimilar, hidden = 0)),
+            adbCommand = PREVIEW_ADB, onBack = {}, onZoom = {}, onOpenNote = {}, onRefresh = {}, quote = "amount due 84.20",
+        )
+    } }
+}
+
+@Preview(name = "Note, quote across title and text", showBackground = true, heightDp = 900)
+@Composable
+private fun NoteQuoteAcrossPreview() {
+    ThirtyOneDaysOfAndroidAITheme { Surface {
+        NoteScreen(
+            state = NoteUiState(note = previewNote, similar = SimilarState.Done(emptyList(), hidden = 0)),
+            adbCommand = PREVIEW_ADB, onBack = {}, onZoom = {}, onOpenNote = {}, onRefresh = {},
+            quote = "Electricity bill, December. Energy Co.",
+        )
+    } }
+}
+
+@Preview(name = "Note, quote from the title into the date", showBackground = true, heightDp = 700)
+@Composable
+private fun NoteQuoteDatePreview() {
+    ThirtyOneDaysOfAndroidAITheme { Surface {
+        NoteScreen(
+            state = NoteUiState(note = previewNote, similar = SimilarState.Done(emptyList(), hidden = 0)),
+            adbCommand = PREVIEW_ADB, onBack = {}, onZoom = {}, onOpenNote = {}, onRefresh = {},
+            quote = "Electricity bill, December (2026-12-28)",
+        )
+    } }
+}
 
 @Preview(name = "Note, loading the model", showBackground = true, heightDp = 700)
 @Composable

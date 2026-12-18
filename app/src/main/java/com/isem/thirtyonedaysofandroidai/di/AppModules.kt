@@ -90,6 +90,11 @@ import com.isem.thirtyonedaysofandroidai.domain.ChunkSizeStore
 import com.isem.thirtyonedaysofandroidai.domain.ChunkStore
 import com.isem.thirtyonedaysofandroidai.domain.IndexScheduler
 import com.isem.thirtyonedaysofandroidai.domain.NoteIndex
+import com.isem.thirtyonedaysofandroidai.domain.NotesAsker
+import com.isem.thirtyonedaysofandroidai.domain.NotesModel
+import com.isem.thirtyonedaysofandroidai.data.ASK_TAG
+import com.isem.thirtyonedaysofandroidai.data.FirebaseNotesModel
+import com.isem.thirtyonedaysofandroidai.presentation.yaad.AskViewModel
 import com.isem.thirtyonedaysofandroidai.domain.ProbeStore
 import kotlinx.coroutines.flow.first
 import com.isem.thirtyonedaysofandroidai.BuildConfig
@@ -133,6 +138,13 @@ val dataModule = module {
     single {
         val sizes = get<ChunkSizeStore>()
         NoteIndex(notes = get(), chunks = get(), embedder = get(), chunkSize = { sizes.size.first() })
+    }
+    single<NotesModel> { FirebaseNotesModel() }
+    single {
+        NotesAsker(
+            index = get(), notes = get(), model = get(), connectivity = get(),
+            log = { Log.d(ASK_TAG, it) }, logText = BuildConfig.DEBUG,
+        )
     }
 }
 
@@ -209,7 +221,10 @@ val presentationModule = module {
     viewModel {
         MeaningLabViewModel(store = get(), embedder = get(), limits = get(), log = { Log.d(EMBED_TAG, it) }, logText = BuildConfig.DEBUG)
     }
-    viewModel { SearchViewModel(index = get(), notes = get(), embedder = get(), scheduler = get(), log = { Log.d(SEARCH_TAG, it) }) }
+    viewModel { (query: String) ->
+        SearchViewModel(index = get(), notes = get(), embedder = get(), scheduler = get(), query = query, log = { Log.d(SEARCH_TAG, it) })
+    }
+    viewModel { AskViewModel(asker = get(), embedder = get(), scheduler = get()) }
     viewModel {
         SearchTestViewModel(
             index = get(), notes = get(), probes = get(), chunks = get(), chunkSizes = get(), embedder = get(),

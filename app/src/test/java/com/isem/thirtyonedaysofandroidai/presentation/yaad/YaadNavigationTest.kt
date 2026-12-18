@@ -53,8 +53,29 @@ class YaadNavigationTest {
 
     @Test
     fun `screens under the first note stay`() {
-        val backStack = stack(NotesKey, SearchKey, NoteKey(3), NoteKey(4))
+        val backStack = stack(NotesKey, SearchKey(), NoteKey(3), NoteKey(4))
         backStack.openNote(3)
-        assertThat(backStack).containsExactly(NotesKey, SearchKey, NoteKey(3))
+        assertThat(backStack).containsExactly(NotesKey, SearchKey(), NoteKey(3))
+    }
+
+    @Test
+    fun `a note opened from Ask carries the quote`() {
+        val backStack = stack(NotesKey, AskKey)
+        backStack.openNote(1, "fee 1,240")
+        assertThat(backStack).containsExactly(NotesKey, AskKey, NoteKey(1, "fee 1,240"))
+    }
+
+    @Test
+    fun `a new quote for an open note replaces the old one instead of stacking`() {
+        val backStack = stack(NotesKey, AskKey, NoteKey(1, "old words"), NoteKey(2))
+        backStack.openNote(1, "new words")
+        assertThat(backStack).containsExactly(NotesKey, AskKey, NoteKey(1, "new words"))
+    }
+
+    @Test
+    fun `a similar note without a quote keeps the highlight`() {
+        val backStack = stack(NotesKey, AskKey, NoteKey(1, "fee"), NoteKey(2))
+        backStack.openNote(1)
+        assertThat(backStack).containsExactly(NotesKey, AskKey, NoteKey(1, "fee"))
     }
 }

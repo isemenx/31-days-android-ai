@@ -41,18 +41,28 @@ import java.io.File
 @Serializable data object NotesKey : NavKey
 @Serializable data object ReviewKey : NavKey
 @Serializable data class PhotoKey(val path: String) : NavKey
-@Serializable data class NoteKey(val id: Long) : NavKey
+/** A note; [quote] is the words an Ask answer cited, highlighted in the note. */
+@Serializable data class NoteKey(val id: Long, val quote: String? = null) : NavKey
 @Serializable data object MeaningLabKey : NavKey
-@Serializable data object SearchKey : NavKey
+
+/** Search, starting with [query] in the field (Ask's "Search instead" passes the question). */
+@Serializable data class SearchKey(val query: String = "") : NavKey
 @Serializable data object SearchTestKey : NavKey
+@Serializable data object AskKey : NavKey
 
 /**
  * Opens a note. If it is already on the stack (a note, its similar note, then the first note again),
  * the stack goes back to that entry instead of growing, so Back never shows the same note twice.
+ * A note is the same note whatever it highlights: a new [quote] replaces the old one, no quote keeps it.
  */
-internal fun MutableList<NavKey>.openNote(id: Long) {
-    val open = lastIndexOf(NoteKey(id))
-    if (open < 0) add(NoteKey(id)) else while (size > open + 1) removeAt(lastIndex)
+internal fun MutableList<NavKey>.openNote(id: Long, quote: String? = null) {
+    val open = indexOfLast { it is NoteKey && it.id == id }
+    if (open < 0) {
+        add(NoteKey(id, quote))
+        return
+    }
+    while (size > open + 1) removeAt(lastIndex)
+    if (quote != null && this[open] != NoteKey(id, quote)) this[open] = NoteKey(id, quote)
 }
 
 @Composable
@@ -124,11 +134,28 @@ fun YaadRoot(viewModel: YaadViewModel = koinViewModel()) {
                     onOpenNote = { id -> backStack.openNote(id) },
                     onOpenLab = { backStack.add(MeaningLabKey) },
                     onTypeNote = viewModel::typeNote,
-                    onOpenSearch = { backStack.add(SearchKey) },
+                    onOpenSearch = { backStack.add(SearchKey()) },
+                    onOpenAsk = { backStack.add(AskKey) },
                 )
             }
-            entry<SearchKey> {
-                val searchViewModel: SearchViewModel = koinViewModel()
+            entry<AskKey> {
+                val askViewModel: AskViewModel = koinViewModel()
+                val askState by askViewModel.uiState.collectAsStateWithLifecycle()
+                AskScreen(
+                    state = askState,
+                    adbCommand = adbCommand,
+                    onBack = { backStack.removeLastOrNull() },
+                    onDraft = askViewModel::onDraft,
+                    onSend = askViewModel::send,
+                    onExample = askViewModel::askExample,
+                    onRetry = askViewModel::retry,
+                    onOpenCitation = { citation -> backStack.openNote(citation.source.note.id, citation.quote) },
+                    onSearchInstead = { question -> backStack.add(SearchKey(question)) },
+                    onCheckModel = askViewModel::checkModel,
+                )
+            }
+            entry<SearchKey> { key ->
+                val searchViewModel: SearchViewModel = koinViewModel { parametersOf(key.query) }
                 val searchState by searchViewModel.uiState.collectAsStateWithLifecycle()
                 SearchScreen(
                     state = searchState,
@@ -164,6 +191,7 @@ fun YaadRoot(viewModel: YaadViewModel = koinViewModel()) {
                 val noteState by noteViewModel.uiState.collectAsStateWithLifecycle()
                 NoteScreen(
                     state = noteState,
+                    quote = key.quote,
                     adbCommand = adbCommand,
                     onBack = { backStack.removeLastOrNull() },
                     onZoom = { path -> backStack.add(PhotoKey(path)) },

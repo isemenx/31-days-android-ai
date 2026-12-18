@@ -107,6 +107,7 @@ fun NotesScreen(
     onOpenLab: () -> Unit = {},
     onTypeNote: () -> Unit = {},
     onOpenSearch: () -> Unit = {},
+    onOpenAsk: () -> Unit = {},
 ) {
     val reading = state.step == YaadStep.Reading
     LazyColumn(
@@ -122,6 +123,11 @@ fun NotesScreen(
             )
         }
         item { SnapButton(enabled = !reading, onTakePhoto = onTakePhoto, onChoosePhoto = onChoosePhoto, onTypeNote = onTypeNote) }
+        item {
+            TonalButton(onClick = onOpenAsk, icon = painterResource(R.drawable.ic_question_answer), modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.ask_open))
+            }
+        }
         item {
             TonalButton(onClick = onOpenSearch, icon = painterResource(R.drawable.ic_search), modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.search_open))
