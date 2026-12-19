@@ -559,6 +559,46 @@
     </plurals>
     <string name="ask_try_again">Try again</string>
     <string name="ask_quote_title">Quoted in your answer</string>
+    <!-- Yaad Assistant (Day 19): Gemini calls the app's tools (presentation/yaad/AssistantScreen.kt, TasksScreen.kt). -->
+    <string name="assistant_open">Assistant</string>
+    <string name="assistant_title">Assistant</string>
+    <string name="assistant_intro">Ask about your notes, add a task or set a reminder. Gemini picks the tool, this app checks it, and nothing changes until you tap Allow.</string>
+    <string name="assistant_examples">Try one:</string>
+    <string name="assistant_example_1">What bills do I have?</string>
+    <string name="assistant_example_2">Add a task to call the plumber</string>
+    <string name="assistant_example_3">Remind me to pay the rent tomorrow at 9</string>
+    <string name="assistant_field">Message</string>
+    <string name="assistant_thinking">Thinking…</string>
+    <string name="assistant_waiting">Waiting for your answer…</string>
+    <string name="assistant_allow_title">Yaad wants to:</string>
+    <string name="assistant_allow">Allow</string>
+    <string name="assistant_dont_allow">Don\'t allow</string>
+    <string name="assistant_empty_reply">The model gave no answer.</string>
+    <string name="assistant_another_tool">The model wants another tool. That\'s Day 20.</string>
+    <string name="assistant_notifications_off">Notifications are off, so reminders won\'t show. Turn them on in the phone\'s settings for Yaad.</string>
+    <string name="assistant_try_again">Try again</string>
+    <string name="assistant_tasks">Tasks</string>
+    <plurals name="step_searched">
+        <item quantity="one">Searched notes: %1$d piece</item>
+        <item quantity="other">Searched notes: %1$d pieces</item>
+    </plurals>
+    <string name="step_searched_none">Searched notes: nothing found</string>
+    <string name="step_task_added">Added a task</string>
+    <string name="step_task_exists">The task was already on the list</string>
+    <string name="step_reminder_set">Set a reminder</string>
+    <string name="step_reminder_exists">The reminder was already set</string>
+    <string name="step_declined">You said no: %1$s</string>
+    <string name="step_failed">%1$s: %2$s</string>
+    <string name="step_no_such_tool">Asked for a tool that doesn\'t exist: %1$s</string>
+    <string name="step_tool_search">Search notes</string>
+    <string name="step_tool_task">Add task</string>
+    <string name="step_tool_reminder">Reminder</string>
+    <string name="tasks_title">Tasks</string>
+    <string name="tasks_empty">No tasks yet. Ask the Assistant to add one.</string>
+    <string name="tasks_due">Due %1$s</string>
+    <string name="tasks_overdue">Overdue · %1$s</string>
+    <string name="reminder_channel">Reminders</string>
+    <string name="reminder_title">Yaad</string>
     <!-- Home: the start screen. Day titles, topics and week names are the course's (androidengineers.in/31-days-android-ai). -->
     <string name="home_hashtag">#31DAYSOFANDROIDAI</string>
     <string name="home_title">31 days Android + AI</string>
@@ -629,4 +669,5 @@
     <string name="home_tags_16">Embeddings · Cosine similarity</string>
     <string name="home_tags_17">Chunking · Vector search</string>
     <string name="home_tags_18">Retrieval-augmented generation · Citations</string>
+    <string name="home_tags_19">Function calling · Human approval</string>
 </resources>

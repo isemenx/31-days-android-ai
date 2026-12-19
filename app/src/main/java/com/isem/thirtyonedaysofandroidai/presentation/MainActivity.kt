@@ -1,5 +1,6 @@
 package com.isem.thirtyonedaysofandroidai.presentation
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -36,15 +37,36 @@ import com.isem.thirtyonedaysofandroidai.presentation.yaad.YaadRoot
 import com.isem.thirtyonedaysofandroidai.presentation.setup.ModelSetupRoot
 import com.isem.thirtyonedaysofandroidai.presentation.summary.SummaryRoot
 import com.isem.thirtyonedaysofandroidai.presentation.theme.ThirtyOneDaysOfAndroidAITheme
+import com.isem.thirtyonedaysofandroidai.domain.OPEN_TASKS_EXTRA
+import androidx.compose.runtime.LaunchedEffect
 
 class MainActivity : ComponentActivity() {
+    /** A reminder's tap asked for Yaad's Tasks screen (Day 19). Set back to false once it is open. */
+    private var openTasks by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Only a fresh start: after rotation or process death the screen it opened is already restored.
+        if (savedInstanceState == null) takeOpenTasks(intent)
         setContent {
             ThirtyOneDaysOfAndroidAITheme {
-                AppScreens()
+                AppScreens(openTasks = openTasks, onTasksOpened = { openTasks = false })
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        takeOpenTasks(intent)
+    }
+
+    private fun takeOpenTasks(intent: Intent?) {
+        // A start from Recents replays the task's first intent, extra included: that is no new tap.
+        val fromRecents = intent != null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (!fromRecents && intent?.getBooleanExtra(OPEN_TASKS_EXTRA, false) == true) {
+            openTasks = true
+            intent.removeExtra(OPEN_TASKS_EXTRA)
         }
     }
 }
@@ -56,7 +78,7 @@ class MainActivity : ComponentActivity() {
  * (Day 12), the harness (Day 13), the router (Day 14) and Yaad (Day 15). The app opens on Home.
  */
 @Composable
-fun AppScreens() {
+fun AppScreens(openTasks: Boolean = false, onTasksOpened: () -> Unit = {}) {
     var selectedIndex by rememberSaveable { mutableIntStateOf(AppTab.HOME.ordinal) }
     val selected = AppTab.entries[selectedIndex]
     val open = { tab: AppTab -> selectedIndex = tab.ordinal }
@@ -64,6 +86,8 @@ fun AppScreens() {
     var loadChatOnOpen by rememberSaveable { mutableStateOf(false) }
     // Keeps each tab's saved UI state (typed prompt, scroll) while the other tab is shown.
     val tabStateHolder = rememberSaveableStateHolder()
+    // Day 19: a reminder's tap switches to Yaad, which opens its Tasks screen.
+    LaunchedEffect(openTasks) { if (openTasks) open(AppTab.YAAD) }
     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
             // Scrollable: fixed-width tabs broke labels like "Sampling" across two lines on a phone.
@@ -94,7 +118,7 @@ fun AppScreens() {
                     })
                     AppTab.HARNESS -> HarnessRoot()
                     AppTab.ROUTING -> RoutingRoot(onOpenModelSetup = { open(AppTab.SETUP) })
-                    AppTab.YAAD -> YaadRoot()
+                    AppTab.YAAD -> YaadRoot(openTasks = openTasks, onTasksOpened = onTasksOpened)
                 }
             }
         }

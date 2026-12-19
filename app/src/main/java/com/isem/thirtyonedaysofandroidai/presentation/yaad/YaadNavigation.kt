@@ -1,8 +1,11 @@
 package com.isem.thirtyonedaysofandroidai.presentation.yaad
 
+import android.Manifest
 import android.app.Activity
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -16,6 +19,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -29,6 +33,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import com.isem.thirtyonedaysofandroidai.domain.EMBEDDING_FILE_NAME
+import com.isem.thirtyonedaysofandroidai.domain.SET_REMINDER
 import kotlinx.serialization.Serializable
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -50,6 +55,10 @@ import java.io.File
 @Serializable data object SearchTestKey : NavKey
 @Serializable data object AskKey : NavKey
 
+/** Day 19: the chat where Gemini calls the tools, and the to-do list it writes to. */
+@Serializable data object AssistantKey : NavKey
+@Serializable data object TasksKey : NavKey
+
 /**
  * Opens a note. If it is already on the stack (a note, its similar note, then the first note again),
  * the stack goes back to that entry instead of growing, so Back never shows the same note twice.
@@ -66,7 +75,11 @@ internal fun MutableList<NavKey>.openNote(id: Long, quote: String? = null) {
 }
 
 @Composable
-fun YaadRoot(viewModel: YaadViewModel = koinViewModel()) {
+fun YaadRoot(
+    openTasks: Boolean = false,
+    onTasksOpened: () -> Unit = {},
+    viewModel: YaadViewModel = koinViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
@@ -113,6 +126,13 @@ fun YaadRoot(viewModel: YaadViewModel = koinViewModel()) {
             if (review >= 0) while (backStack.size > review) backStack.removeAt(backStack.lastIndex)
         }
     }
+    // Day 19: a reminder's tap lands on the Tasks screen, above whatever Yaad showed.
+    LaunchedEffect(openTasks) {
+        if (openTasks) {
+            if (backStack.lastOrNull() != TasksKey) backStack.add(TasksKey)
+            onTasksOpened()
+        }
+    }
     val dialogs = remember { DialogSceneStrategy<NavKey>() }
 
     NavDisplay(
@@ -136,7 +156,37 @@ fun YaadRoot(viewModel: YaadViewModel = koinViewModel()) {
                     onTypeNote = viewModel::typeNote,
                     onOpenSearch = { backStack.add(SearchKey()) },
                     onOpenAsk = { backStack.add(AskKey) },
+                    onOpenAssistant = { backStack.add(AssistantKey) },
                 )
+            }
+            entry<AssistantKey> {
+                val assistantViewModel: AssistantViewModel = koinViewModel()
+                val assistantState by assistantViewModel.uiState.collectAsStateWithLifecycle()
+                // Android 13+: the first reminder the user allows asks for the notification permission.
+                val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+                    assistantViewModel.onNotificationPermission(granted)
+                }
+                AssistantScreen(
+                    state = assistantState,
+                    onBack = { backStack.removeLastOrNull() },
+                    onOpenTasks = { backStack.add(TasksKey) },
+                    onDraft = assistantViewModel::onDraft,
+                    onSend = assistantViewModel::send,
+                    onExample = assistantViewModel::sendExample,
+                    onRetry = assistantViewModel::retry,
+                    onAllow = {
+                        if (assistantState.pending?.tool == SET_REMINDER && needsNotificationPermission(context)) {
+                            askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                        assistantViewModel.answer(allow = true)
+                    },
+                    onDontAllow = { assistantViewModel.answer(allow = false) },
+                )
+            }
+            entry<TasksKey> {
+                val tasksViewModel: TasksViewModel = koinViewModel()
+                val tasksState by tasksViewModel.uiState.collectAsStateWithLifecycle()
+                TasksScreen(state = tasksState, onBack = { backStack.removeLastOrNull() }, onDone = tasksViewModel::setDone)
             }
             entry<AskKey> {
                 val askViewModel: AskViewModel = koinViewModel()
@@ -246,3 +296,8 @@ private fun snapUri(context: Context): Uri {
     val file = File(File(context.cacheDir, "snaps").apply { mkdirs() }, "snap.jpg")
     return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
 }
+
+/** Notifications need the user's yes on Android 13 and newer. */
+private fun needsNotificationPermission(context: Context): Boolean =
+    Build.VERSION.SDK_INT >= 33 &&
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED

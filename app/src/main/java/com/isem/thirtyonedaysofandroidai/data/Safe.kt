@@ -20,6 +20,7 @@ import com.google.firebase.ai.type.RequestOptions
 import com.google.firebase.ai.type.RequestTimeoutException
 import com.google.firebase.ai.type.ResponseStoppedException
 import com.google.firebase.ai.type.SafetySetting
+import com.google.firebase.ai.type.Tool
 import com.google.firebase.ai.type.ServerException
 import com.google.firebase.ai.type.ServiceDisabledException
 import com.isem.thirtyonedaysofandroidai.domain.AiError
@@ -74,12 +75,17 @@ private val safetySettings = listOf(
  * Every model in the app: a 30-second timeout and the safety settings above. The name comes from
  * [modelName], which a debug build can swap for a wrong one to test that failure.
  */
-fun safeModel(systemInstruction: Content? = null, generationConfig: GenerationConfig? = null): GenerativeModel =
+fun safeModel(
+    systemInstruction: Content? = null,
+    generationConfig: GenerationConfig? = null,
+    tools: List<Tool>? = null,
+): GenerativeModel =
     Firebase.ai(backend = GenerativeBackend.googleAI())
         .generativeModel(
             modelName = modelName(),
             generationConfig = generationConfig,
             safetySettings = safetySettings,
+            tools = tools,
             systemInstruction = systemInstruction,
             requestOptions = RequestOptions(timeoutInMillis = 30_000),
         )

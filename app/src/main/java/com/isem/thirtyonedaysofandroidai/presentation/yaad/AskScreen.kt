@@ -182,7 +182,7 @@ private fun TurnBlock(turn: AskTurn, onOpenCitation: (Citation) -> Unit, onSearc
 
 /** The question, on the right like a sent message. */
 @Composable
-private fun QuestionBubble(question: String) {
+internal fun QuestionBubble(question: String) {
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
         Surface(
             shape = AppCornerShape,

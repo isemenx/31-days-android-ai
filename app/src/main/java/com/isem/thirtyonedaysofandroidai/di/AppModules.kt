@@ -107,6 +107,20 @@ import com.isem.thirtyonedaysofandroidai.domain.PairStore
 import com.isem.thirtyonedaysofandroidai.data.DataStoreLimitStore
 import com.isem.thirtyonedaysofandroidai.domain.TextEmbedder
 import java.time.LocalDate
+import java.time.LocalDateTime
+import com.isem.thirtyonedaysofandroidai.data.FirebaseToolChatFactory
+import com.isem.thirtyonedaysofandroidai.data.RoomTaskStore
+import com.isem.thirtyonedaysofandroidai.data.TOOLS_TAG
+import com.isem.thirtyonedaysofandroidai.data.WorkManagerReminders
+import com.isem.thirtyonedaysofandroidai.domain.CreateTask
+import com.isem.thirtyonedaysofandroidai.domain.ReminderScheduler
+import com.isem.thirtyonedaysofandroidai.domain.SearchNotes
+import com.isem.thirtyonedaysofandroidai.domain.SetReminder
+import com.isem.thirtyonedaysofandroidai.domain.TaskStore
+import com.isem.thirtyonedaysofandroidai.domain.ToolChatFactory
+import com.isem.thirtyonedaysofandroidai.domain.YaadTool
+import com.isem.thirtyonedaysofandroidai.presentation.yaad.AssistantViewModel
+import com.isem.thirtyonedaysofandroidai.presentation.yaad.TasksViewModel
 
 /** Data-layer implementations of the domain interfaces (Firebase, ML Kit, LiteRT-LM, WorkManager, DataStore, Room) and the shared ModelSlot. */
 val dataModule = module {
@@ -144,6 +158,17 @@ val dataModule = module {
         NotesAsker(
             index = get(), notes = get(), model = get(), connectivity = get(),
             log = { Log.d(ASK_TAG, it) }, logText = BuildConfig.DEBUG,
+        )
+    }
+    single<TaskStore> { RoomTaskStore(get<NotesDb>().tasks()) }
+    single<ReminderScheduler> { WorkManagerReminders(androidContext()) }
+    single<ToolChatFactory> { FirebaseToolChatFactory() }
+    // The three tools, in the order the model sees them. Don't add tools without changing the approval rules.
+    factory<List<YaadTool>> {
+        listOf(
+            SearchNotes(index = get(), notes = get(), embedder = get()),
+            CreateTask(tasks = get()),
+            SetReminder(reminders = get(), now = LocalDateTime::now),
         )
     }
 }
@@ -225,6 +250,13 @@ val presentationModule = module {
         SearchViewModel(index = get(), notes = get(), embedder = get(), scheduler = get(), query = query, log = { Log.d(SEARCH_TAG, it) })
     }
     viewModel { AskViewModel(asker = get(), embedder = get(), scheduler = get()) }
+    viewModel {
+        AssistantViewModel(
+            tools = get(), chats = get(), connectivity = get(), embedder = get(), scheduler = get(),
+            now = LocalDateTime::now, log = { Log.d(TOOLS_TAG, it) }, logArgs = BuildConfig.DEBUG,
+        )
+    }
+    viewModel { TasksViewModel(store = get(), today = LocalDate::now) }
     viewModel {
         SearchTestViewModel(
             index = get(), notes = get(), probes = get(), chunks = get(), chunkSizes = get(), embedder = get(),

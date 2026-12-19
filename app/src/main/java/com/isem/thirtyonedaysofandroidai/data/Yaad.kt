@@ -66,16 +66,20 @@ interface NoteDao {
     @Query("SELECT * FROM notes WHERE id = :id") suspend fun byId(id: Long): NoteEntity?
 }
 
-@Database(entities = [NoteEntity::class, PairEntity::class, ProbeEntity::class], version = 3, exportSchema = false)
+@Database(entities = [NoteEntity::class, PairEntity::class, ProbeEntity::class, TaskEntity::class], version = 4, exportSchema = false)
 abstract class NotesDb : RoomDatabase() {
     abstract fun notes(): NoteDao
     abstract fun pairs(): PairDao
     abstract fun probes(): ProbeDao
+    abstract fun tasks(): TaskDao
 }
 
-/** Created once, as a Koin single. Each migration keeps the saved notes: [MIGRATION_1_2] adds the Meaning lab pairs, [MIGRATION_2_3] the search test questions. */
+/**
+ * Created once, as a Koin single. Each migration keeps the saved notes: [MIGRATION_1_2] adds the Meaning lab pairs,
+ * [MIGRATION_2_3] the search test questions, [MIGRATION_3_4] the Assistant's tasks.
+ */
 fun openNotesDb(context: Context): NotesDb =
-    Room.databaseBuilder(context, NotesDb::class.java, "notes.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+    Room.databaseBuilder(context, NotesDb::class.java, "notes.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
 
 private fun NoteEntity.toDomain() =
     Note(id, NoteKind.of(kind), title, text, date, amount, todos, photoPath, createdAt)
