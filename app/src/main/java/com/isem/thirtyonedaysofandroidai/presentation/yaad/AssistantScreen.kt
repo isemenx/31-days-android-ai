@@ -36,6 +36,10 @@ import androidx.compose.ui.unit.dp
 import com.isem.thirtyonedaysofandroidai.R
 import com.isem.thirtyonedaysofandroidai.domain.AiError
 import com.isem.thirtyonedaysofandroidai.domain.CREATE_TASK
+import com.isem.thirtyonedaysofandroidai.domain.LIST_TASKS
+import com.isem.thirtyonedaysofandroidai.domain.MAKE_PLAN
+import com.isem.thirtyonedaysofandroidai.domain.NOTES_BETWEEN
+import com.isem.thirtyonedaysofandroidai.domain.REMEMBER
 import com.isem.thirtyonedaysofandroidai.domain.SEARCH_NOTES
 import com.isem.thirtyonedaysofandroidai.domain.SET_REMINDER
 import com.isem.thirtyonedaysofandroidai.domain.StepOutcome
@@ -197,6 +201,10 @@ internal fun stepText(step: ToolStep): String = when (step.outcome) {
             ?: stringResource(R.string.step_searched_none)
         CREATE_TASK -> stringResource(if (step.status == "already exists") R.string.step_task_exists else R.string.step_task_added)
         SET_REMINDER -> stringResource(if (step.status == "already set") R.string.step_reminder_exists else R.string.step_reminder_set)
+        MAKE_PLAN -> stringResource(R.string.step_plan_shown)
+        NOTES_BETWEEN -> (step.found ?: 0).let { pluralStringResource(R.plurals.step_dated_notes, it, it) }
+        LIST_TASKS -> (step.found ?: 0).let { pluralStringResource(R.plurals.step_open_tasks, it, it) }
+        REMEMBER -> stringResource(R.string.step_remembered)
         else -> step.tool
     }
     StepOutcome.DECLINED -> stringResource(R.string.step_declined, toolLabel(step.tool))
@@ -209,12 +217,16 @@ private fun toolLabel(tool: String): String = when (tool) {
     SEARCH_NOTES -> stringResource(R.string.step_tool_search)
     CREATE_TASK -> stringResource(R.string.step_tool_task)
     SET_REMINDER -> stringResource(R.string.step_tool_reminder)
+    MAKE_PLAN -> stringResource(R.string.step_tool_plan)
+    NOTES_BETWEEN -> stringResource(R.string.step_tool_dated)
+    LIST_TASKS -> stringResource(R.string.step_tool_list)
+    REMEMBER -> stringResource(R.string.step_tool_remember)
     else -> tool
 }
 
-/** Above the field until the user chooses. */
+/** Above the field until the user chooses. The Goals screen (Day 20) shows the same card. */
 @Composable
-private fun ApprovalCard(pending: PendingApproval, onAllow: () -> Unit, onDontAllow: () -> Unit) {
+internal fun ApprovalCard(pending: PendingApproval, onAllow: () -> Unit, onDontAllow: () -> Unit) {
     AppCard(
         modifier = Modifier
             .fillMaxWidth()

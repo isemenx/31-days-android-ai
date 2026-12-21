@@ -121,6 +121,11 @@ import com.isem.thirtyonedaysofandroidai.domain.ToolChatFactory
 import com.isem.thirtyonedaysofandroidai.domain.YaadTool
 import com.isem.thirtyonedaysofandroidai.presentation.yaad.AssistantViewModel
 import com.isem.thirtyonedaysofandroidai.presentation.yaad.TasksViewModel
+import com.isem.thirtyonedaysofandroidai.presentation.yaad.GoalsViewModel
+import com.isem.thirtyonedaysofandroidai.presentation.yaad.MemoryViewModel
+import com.isem.thirtyonedaysofandroidai.data.AGENT_TAG
+import com.isem.thirtyonedaysofandroidai.data.DataStoreFactStore
+import com.isem.thirtyonedaysofandroidai.domain.FactStore
 
 /** Data-layer implementations of the domain interfaces (Firebase, ML Kit, LiteRT-LM, WorkManager, DataStore, Room) and the shared ModelSlot. */
 val dataModule = module {
@@ -163,7 +168,9 @@ val dataModule = module {
     single<TaskStore> { RoomTaskStore(get<NotesDb>().tasks()) }
     single<ReminderScheduler> { WorkManagerReminders(androidContext()) }
     single<ToolChatFactory> { FirebaseToolChatFactory() }
-    // The three tools, in the order the model sees them. Don't add tools without changing the approval rules.
+    single<FactStore> { DataStoreFactStore(androidContext()) }
+    // Day 19's three tools, in the order the model sees them. Don't add tools without changing the approval rules.
+    // Day 20's agent adds makePlan, notesBetween, listTasks and remember per goal (agentTools in domain/Agent.kt).
     factory<List<YaadTool>> {
         listOf(
             SearchNotes(index = get(), notes = get(), embedder = get()),
@@ -257,6 +264,13 @@ val presentationModule = module {
         )
     }
     viewModel { TasksViewModel(store = get(), today = LocalDate::now) }
+    viewModel {
+        GoalsViewModel(
+            savedState = get(), dayTools = get(), tasks = get(), notes = get(), memory = get(), chats = get(), connectivity = get(),
+            embedder = get(), scheduler = get(), now = LocalDateTime::now, log = { Log.d(AGENT_TAG, it) }, logArgs = BuildConfig.DEBUG,
+        )
+    }
+    viewModel { MemoryViewModel(memory = get()) }
     viewModel {
         SearchTestViewModel(
             index = get(), notes = get(), probes = get(), chunks = get(), chunkSizes = get(), embedder = get(),

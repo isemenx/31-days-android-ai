@@ -598,6 +598,61 @@
     <string name="tasks_due">Due %1$s</string>
     <string name="tasks_overdue">Overdue · %1$s</string>
     <string name="reminder_channel">Reminders</string>
+    <plurals name="step_open_tasks">
+        <item quantity="one">%1$d open task</item>
+        <item quantity="other">%1$d open tasks</item>
+    </plurals>
+    <string name="step_plan_shown">Showed the plan</string>
+    <string name="step_remembered">Saved to memory</string>
+    <string name="step_tool_plan">Plan</string>
+    <string name="step_tool_list">Task list</string>
+    <string name="step_tool_remember">Memory</string>
+    <plurals name="step_dated_notes">
+        <item quantity="one">%1$d dated note</item>
+        <item quantity="other">%1$d dated notes</item>
+    </plurals>
+    <string name="step_tool_dated">Notes by date</string>
+    <!-- Yaad Goals (Day 20): the agent loop (presentation/yaad/GoalsScreen.kt, MemoryScreen.kt). -->
+    <string name="goals_open">Goals</string>
+    <string name="goals_title">Goals</string>
+    <string name="goals_intro">Give Yaad a goal. It plans, searches your notes and works in small steps, up to %1$d. You see every step, and nothing changes until you tap Allow.</string>
+    <string name="goals_examples">Try one:</string>
+    <string name="goals_example_1">Plan my week from my notes</string>
+    <string name="goals_example_2">Make sure I don\'t miss any bill this month</string>
+    <string name="goals_field">What do you want done?</string>
+    <string name="goals_start">Start</string>
+    <string name="goals_stop">Stop</string>
+    <string name="goals_memory">Memory</string>
+    <string name="goals_plan">The plan</string>
+    <string name="goals_working">Working…</string>
+    <string name="goals_waiting">Waiting for your answer…</string>
+    <string name="goals_calling_search">Searching notes for “%1$s”</string>
+    <string name="goals_calling_dated">Looking at notes from %1$s to %2$s</string>
+    <string name="goals_calling_list">Checking your task list</string>
+    <string name="goals_calling_plan">Writing a plan</string>
+    <string name="goals_calling_task">Adding a task: %1$s</string>
+    <string name="goals_calling_reminder">Setting a reminder: %1$s</string>
+    <string name="goals_calling_remember">Remembering: %1$s</string>
+    <string name="goals_calling_other">Calling %1$s</string>
+    <string name="goals_summary">Summary</string>
+    <string name="goals_no_summary">The model gave no summary.</string>
+    <string name="goals_changed">What really changed</string>
+    <string name="goals_nothing_changed">Nothing was changed</string>
+    <string name="goals_stopped">Stopped</string>
+    <string name="goals_stop_unreachable">Couldn\'t reach the model. %1$s</string>
+    <string name="goals_stop_tokens">Token limit reached (%1$s tokens).</string>
+    <string name="goals_stop_stuck">Stuck: called %1$s %2$d times with the same input.</string>
+    <string name="goals_stop_steps">Stopped after %1$d steps.</string>
+    <string name="goals_stop_by_you">Stopped by you.</string>
+    <plurals name="goals_footer">
+        <item quantity="one">%1$d step · %2$s tokens</item>
+        <item quantity="other">%1$d steps · %2$s tokens</item>
+    </plurals>
+    <string name="memory_title">Memory</string>
+    <string name="memory_intro">What the agent remembers about you. Each fact was saved only after you tapped Allow, and they go to Gemini with every goal.</string>
+    <string name="memory_empty">Nothing remembered yet.</string>
+    <string name="memory_forget">Forget: %1$s</string>
+    <string name="memory_forget_all">Forget everything</string>
     <string name="reminder_title">Yaad</string>
     <!-- Home: the start screen. Day titles, topics and week names are the course's (androidengineers.in/31-days-android-ai). -->
     <string name="home_hashtag">#31DAYSOFANDROIDAI</string>
@@ -670,4 +725,5 @@
     <string name="home_tags_17">Chunking · Vector search</string>
     <string name="home_tags_18">Retrieval-augmented generation · Citations</string>
     <string name="home_tags_19">Function calling · Human approval</string>
+    <string name="home_tags_20">Agent loop · Planning · Memory</string>
 </resources>

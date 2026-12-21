@@ -59,6 +59,10 @@ import java.io.File
 @Serializable data object AssistantKey : NavKey
 @Serializable data object TasksKey : NavKey
 
+/** Day 20: the agent works towards a goal in steps; Memory lists what it remembers about the user. */
+@Serializable data object GoalsKey : NavKey
+@Serializable data object MemoryKey : NavKey
+
 /**
  * Opens a note. If it is already on the stack (a note, its similar note, then the first note again),
  * the stack goes back to that entry instead of growing, so Back never shows the same note twice.
@@ -157,6 +161,41 @@ fun YaadRoot(
                     onOpenSearch = { backStack.add(SearchKey()) },
                     onOpenAsk = { backStack.add(AskKey) },
                     onOpenAssistant = { backStack.add(AssistantKey) },
+                    onOpenGoals = { backStack.add(GoalsKey) },
+                )
+            }
+            entry<GoalsKey> {
+                val goalsViewModel: GoalsViewModel = koinViewModel()
+                val goalsState by goalsViewModel.uiState.collectAsStateWithLifecycle()
+                val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+                    goalsViewModel.onNotificationPermission(granted)
+                }
+                GoalsScreen(
+                    state = goalsState,
+                    onBack = { backStack.removeLastOrNull() },
+                    onOpenMemory = { backStack.add(MemoryKey) },
+                    onOpenTasks = { backStack.add(TasksKey) },
+                    onDraft = goalsViewModel::onDraft,
+                    onStart = goalsViewModel::start,
+                    onExample = goalsViewModel::startExample,
+                    onStop = goalsViewModel::stop,
+                    onAllow = {
+                        if (goalsState.pending?.tool == SET_REMINDER && needsNotificationPermission(context)) {
+                            askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                        goalsViewModel.answer(allow = true)
+                    },
+                    onDontAllow = { goalsViewModel.answer(allow = false) },
+                )
+            }
+            entry<MemoryKey> {
+                val memoryViewModel: MemoryViewModel = koinViewModel()
+                val memoryState by memoryViewModel.uiState.collectAsStateWithLifecycle()
+                MemoryScreen(
+                    state = memoryState,
+                    onBack = { backStack.removeLastOrNull() },
+                    onForget = memoryViewModel::forget,
+                    onForgetAll = memoryViewModel::forgetAll,
                 )
             }
             entry<AssistantKey> {

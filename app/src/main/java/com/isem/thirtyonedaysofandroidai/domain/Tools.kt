@@ -2,10 +2,12 @@ package com.isem.thirtyonedaysofandroidai.domain
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -28,8 +30,8 @@ import java.time.temporal.ChronoUnit
 
 // --- 1. What a tool is ---
 
-/** One text input of a tool, as the model sees it. Every input of today's tools is text. */
-data class ToolParam(val name: String, val description: String, val optional: Boolean = false)
+/** One input of a tool, as the model sees it: text, or with [list] a list of texts (Day 20's makePlan). */
+data class ToolParam(val name: String, val description: String, val optional: Boolean = false, val list: Boolean = false)
 
 /** What the model sees: the name, when to use the tool, and its inputs. data/ turns it into a FunctionDeclaration. */
 data class ToolDeclaration(val name: String, val description: String, val params: List<ToolParam>)
@@ -222,7 +224,7 @@ enum class StepOutcome { DONE, DECLINED, FAILED, NO_SUCH_TOOL }
 
 /**
  * What ran. [status] is the tool's own "status" ("created", "already exists", "set", "already set"),
- * [found] how many notes a search returned; [error] is the message the model got.
+ * [found] how many notes a search returned (or how many open tasks or dated notes); [error] is the message the model got.
  */
 data class ToolStep(
     val tool: String,
@@ -244,6 +246,8 @@ class ToolRunner(
     val tools: List<YaadTool>,
     private val approve: suspend (tool: String, text: String) -> Boolean,
     private val log: (String) -> Unit = {},
+    /** Hears every tool that ran to the end (Day 20 records the changes here). */
+    private val onRan: (tool: YaadTool, call: ToolCall, response: JsonObject) -> Unit = { _, _, _ -> },
 ) {
     val declarations: List<ToolDeclaration> get() = tools.map { it.declaration }
 
@@ -254,12 +258,14 @@ class ToolRunner(
             if (tool.changesThings && !approve(tool.name, tool.describe(call.args))) {
                 failed(call, StepOutcome.DECLINED, "The user said no. Don't try it again.")
             } else {
-                val response = tool.run(call.args)
+                // Once approved, the tool finishes and is heard even if the user stops the job meanwhile:
+                // otherwise a task could be written to Room and never reported.
+                val response = withContext(NonCancellable) { tool.run(call.args).also { onRan(tool, call, it) } }
                 val step = ToolStep(
                     tool = tool.name,
                     outcome = StepOutcome.DONE,
                     status = (response["status"] as? JsonPrimitive)?.contentOrNull,
-                    found = (response["results"] as? JsonArray)?.size,
+                    found = ((response["results"] ?: response["tasks"] ?: response["notes"]) as? JsonArray)?.size,
                 )
                 ToolResult(call, response, step)
             }
@@ -279,8 +285,8 @@ class ToolRunner(
 
 // --- 6. Give the tools to Gemini ---
 
-/** What the model sent back: its text, or the tools it wants run. */
-data class ModelTurn(val text: String?, val calls: List<ToolCall>)
+/** What the model sent back: its text, or the tools it wants run, and the tokens the request used (Day 20's brake). */
+data class ModelTurn(val text: String?, val calls: List<ToolCall>, val tokens: Int = 0)
 
 /** One chat with the tools. data/ backs it with a Firebase chat. Failures are AiExceptions. */
 interface ToolChat {
