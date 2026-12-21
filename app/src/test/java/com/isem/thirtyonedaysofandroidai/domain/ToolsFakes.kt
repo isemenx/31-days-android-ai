@@ -65,9 +65,11 @@ class FakeToolChatFactory(vararg turns: Any) : ToolChatFactory {
     var started = 0
     var lastNow: LocalDateTime? = null
     var lastDeclarations: List<ToolDeclaration> = emptyList()
+    var lastRules: String = ""
 
     override fun start(declarations: List<ToolDeclaration>, now: LocalDateTime, extraRules: String): ToolChat {
         started++
+        lastRules = extraRules
         lastNow = now
         lastDeclarations = declarations
         return chat

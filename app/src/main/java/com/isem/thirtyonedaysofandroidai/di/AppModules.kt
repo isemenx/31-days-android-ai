@@ -1,5 +1,6 @@
 package com.isem.thirtyonedaysofandroidai.di
 
+import com.androidengineers.agent_quickstart_android.config.QuickstartConfig
 import android.os.SystemClock
 import android.util.Log
 import com.isem.thirtyonedaysofandroidai.data.AndroidConnectivity
@@ -122,10 +123,17 @@ import com.isem.thirtyonedaysofandroidai.domain.YaadTool
 import com.isem.thirtyonedaysofandroidai.presentation.yaad.AssistantViewModel
 import com.isem.thirtyonedaysofandroidai.presentation.yaad.TasksViewModel
 import com.isem.thirtyonedaysofandroidai.presentation.yaad.GoalsViewModel
+import com.isem.thirtyonedaysofandroidai.presentation.yaad.TalkViewModel
 import com.isem.thirtyonedaysofandroidai.presentation.yaad.MemoryViewModel
 import com.isem.thirtyonedaysofandroidai.data.AGENT_TAG
 import com.isem.thirtyonedaysofandroidai.data.DataStoreFactStore
+import com.isem.thirtyonedaysofandroidai.data.DataStoreVoiceConsentStore
+import com.isem.thirtyonedaysofandroidai.data.PhoneBridge
+import com.isem.thirtyonedaysofandroidai.data.TALK_TAG
 import com.isem.thirtyonedaysofandroidai.domain.FactStore
+import com.isem.thirtyonedaysofandroidai.domain.ToolBridge
+import com.isem.thirtyonedaysofandroidai.domain.VoiceConsentStore
+import com.isem.thirtyonedaysofandroidai.domain.VoiceRoute
 
 /** Data-layer implementations of the domain interfaces (Firebase, ML Kit, LiteRT-LM, WorkManager, DataStore, Room) and the shared ModelSlot. */
 val dataModule = module {
@@ -169,8 +177,8 @@ val dataModule = module {
     single<ReminderScheduler> { WorkManagerReminders(androidContext()) }
     single<ToolChatFactory> { FirebaseToolChatFactory() }
     single<FactStore> { DataStoreFactStore(androidContext()) }
-    // Day 19's three tools, in the order the model sees them. Don't add tools without changing the approval rules.
-    // Day 20's agent adds makePlan, notesBetween, listTasks and remember per goal (agentTools in domain/Agent.kt).
+    single<VoiceConsentStore> { DataStoreVoiceConsentStore(androidContext()) }
+    single<ToolBridge> { PhoneBridge(QuickstartConfig.backendBaseUrl, log = { Log.d(TALK_TAG, it) }) }
     factory<List<YaadTool>> {
         listOf(
             SearchNotes(index = get(), notes = get(), embedder = get()),
@@ -271,6 +279,13 @@ val presentationModule = module {
         )
     }
     viewModel { MemoryViewModel(memory = get()) }
+    viewModel { (route: VoiceRoute) ->
+        TalkViewModel(
+            dayTools = get(), tasks = get(), notes = get(), memory = get(), chats = get(), connectivity = get(), consent = get(),
+            embedder = get(), scheduler = get(), route = route, bridge = get(), now = LocalDateTime::now,
+            log = { Log.d(TALK_TAG, it) }, logText = BuildConfig.DEBUG,
+        )
+    }
     viewModel {
         SearchTestViewModel(
             index = get(), notes = get(), probes = get(), chunks = get(), chunkSizes = get(), embedder = get(),

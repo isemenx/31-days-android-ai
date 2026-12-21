@@ -261,13 +261,7 @@ class ToolRunner(
                 // Once approved, the tool finishes and is heard even if the user stops the job meanwhile:
                 // otherwise a task could be written to Room and never reported.
                 val response = withContext(NonCancellable) { tool.run(call.args).also { onRan(tool, call, it) } }
-                val step = ToolStep(
-                    tool = tool.name,
-                    outcome = StepOutcome.DONE,
-                    status = (response["status"] as? JsonPrimitive)?.contentOrNull,
-                    found = ((response["results"] ?: response["tasks"] ?: response["notes"]) as? JsonArray)?.size,
-                )
-                ToolResult(call, response, step)
+                ToolResult(call, response, doneStep(tool.name, response))
             }
         } catch (e: CancellationException) {
             throw e
@@ -282,6 +276,13 @@ class ToolRunner(
     private fun failed(call: ToolCall, outcome: StepOutcome, text: String) =
         ToolResult(call, buildJsonObject { put("error", text) }, ToolStep(call.name, outcome, error = text))
 }
+
+fun doneStep(tool: String, response: JsonObject) = ToolStep(
+    tool = tool,
+    outcome = StepOutcome.DONE,
+    status = (response["status"] as? JsonPrimitive)?.contentOrNull,
+    found = ((response["results"] ?: response["tasks"] ?: response["notes"]) as? JsonArray)?.size,
+)
 
 // --- 6. Give the tools to Gemini ---
 

@@ -614,6 +614,48 @@
     <string name="step_tool_dated">Notes by date</string>
     <!-- Yaad Goals (Day 20): the agent loop (presentation/yaad/GoalsScreen.kt, MemoryScreen.kt). -->
     <string name="goals_open">Goals</string>
+
+    <string name="talk_open">Talk</string>
+    <string name="talk_title">Talk to Yaad</string>
+    <string name="talk_intro">Tap, say what you need, and Yaad answers out loud. You tap for every turn. A change still needs your tap on Allow.</string>
+    <string name="talk_button">Talk to Yaad</string>
+    <string name="talk_no_recognizer">This phone has no speech recognition. Turn on Google speech services and try again.</string>
+    <string name="talk_you_said">You said</string>
+    <string name="talk_yaad_said">Yaad</string>
+    <string name="talk_thinking">Thinking…</string>
+    <string name="talk_first_sound">%1$d ms from your words to its voice</string>
+    <string name="talk_happened">What happened</string>
+    <string name="talk_happened_none">No tool has run yet</string>
+    <string name="talk_did_search">Searched notes</string>
+    <string name="talk_did_task">Added a task: %1$s</string>
+    <string name="talk_did_reminder">Set a reminder: %1$s</string>
+    <string name="talk_did_remember">Remembered: %1$s</string>
+    <string name="talk_did_list">Read the task list</string>
+    <string name="talk_did_dated">Read the notes with dates</string>
+    <string name="talk_did_plan">Made a plan</string>
+    <string name="talk_notice_title">Before you talk</string>
+    <string name="talk_notice_agora">Your voice, and the notes I look up, are sent to Agora and its AI services. Your notebook stays on this phone.</string>
+    <string name="talk_notice_phone">Your voice goes to your phone\'s speech service, and the notes I look up are sent to Gemini. Your notebook stays on this phone.</string>
+    <string name="talk_start">Start talking</string>
+    <string name="talk_end">End</string>
+    <string name="talk_mic_off">Mute</string>
+    <string name="talk_mic_on">Unmute</string>
+    <string name="talk_voice_hint_off">Talk in English. Yaad hears, looks things up on this phone and answers out loud. You can interrupt it by talking.</string>
+    <string name="talk_voice_hint_on">Just talk; you can interrupt. A change waits for your tap on Allow below.</string>
+    <string name="talk_status_ready">Ready when you are</string>
+    <string name="talk_status_connecting">Connecting…</string>
+    <string name="talk_status_listening">Listening…</string>
+    <string name="talk_status_thinking">Thinking…</string>
+    <string name="talk_status_speaking">Speaking…</string>
+    <string name="talk_status_connected">Connected</string>
+    <string name="talk_status_ending">Ending…</string>
+    <string name="talk_status_disconnected">The connection dropped</string>
+    <string name="talk_continue">Continue</string>
+    <string name="talk_cancel">Cancel</string>
+    <string name="talk_spoken_empty">I have no answer for that.</string>
+    <string name="talk_spoken_unreachable">I couldn\'t reach the model. Check the internet and try again.</string>
+    <string name="talk_spoken_too_long">I stopped, because this was taking too many steps.</string>
+    <string name="talk_spoken_by_you">I stopped.</string>
     <string name="goals_title">Goals</string>
     <string name="goals_intro">Give Yaad a goal. It plans, searches your notes and works in small steps, up to %1$d. You see every step, and nothing changes until you tap Allow.</string>
     <string name="goals_examples">Try one:</string>
@@ -726,4 +768,5 @@
     <string name="home_tags_18">Retrieval-augmented generation · Citations</string>
     <string name="home_tags_19">Function calling · Human approval</string>
     <string name="home_tags_20">Agent loop · Planning · Memory</string>
+    <string name="home_tags_21">Voice · Agora · Ship Week 3</string>
 </resources>

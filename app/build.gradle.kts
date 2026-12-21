@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -5,6 +7,11 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.serialization)
 }
+
+val localProperties = Properties().apply {
+    providers.fileContents(rootProject.layout.projectDirectory.file("local.properties")).asText.orNull?.let { load(it.reader()) }
+}
+val quickstartServerUrl: String = localProperties.getProperty("QUICKSTART_SERVER_URL") ?: providers.environmentVariable("QUICKSTART_SERVER_URL").orNull ?: ""
 
 android {
     namespace = "com.isem.thirtyonedaysofandroidai"
@@ -20,6 +27,7 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "QUICKSTART_SERVER_URL", "\"${quickstartServerUrl.replace("\"", "")}\"")
     }
 
     buildTypes {
@@ -40,6 +48,17 @@ android {
     }
     testOptions {
         unitTests.all { it.useJUnitPlatform() }
+    }
+    packaging {
+        jniLibs {
+            pickFirsts += listOf(
+                "**/libaosl.so",
+                "**/libagora_rtc_sdk.so",
+                "**/libagora_core.so",
+                "**/libagora_fdkaac.so",
+                "**/libagora_soundtouch.so",
+            )
+        }
     }
 }
 
@@ -74,6 +93,12 @@ dependencies {
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
+    implementation(libs.agora.rtc)
+    implementation(libs.agora.rtm)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
+    implementation(libs.okhttp)
+    implementation(libs.androidx.compose.material.icons.extended)
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)

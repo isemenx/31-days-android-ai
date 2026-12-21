@@ -70,7 +70,7 @@ val COURSE: List<CourseGroup> = listOf(
             CourseDay(18..18, R.string.home_day_18, R.string.home_tags_18, AppTab.YAAD),
             CourseDay(19..19, R.string.home_day_19, R.string.home_tags_19, AppTab.YAAD),
             CourseDay(20..20, R.string.home_day_20, R.string.home_tags_20, AppTab.YAAD),
-            day(21, R.string.home_day_21),
+            CourseDay(21..21, R.string.home_day_21, R.string.home_tags_21, AppTab.YAAD),
         ),
     ),
     CourseGroup(

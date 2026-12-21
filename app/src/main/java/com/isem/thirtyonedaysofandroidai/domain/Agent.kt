@@ -14,6 +14,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 
 // Day 20 "Agents": the course's loop. The model asks for tools again and again until it answers; the code
@@ -345,3 +346,26 @@ fun agentRules(facts: List<String>): String = """
     What you remember about the user:
     ${facts.joinToString("; ").ifEmpty { "nothing yet" }}
 """.trimIndent()
+
+suspend fun newAgent(
+    dayTools: List<YaadTool>,
+    tasks: TaskStore,
+    notes: NoteStore,
+    memory: FactStore,
+    chats: ToolChatFactory,
+    approve: suspend (tool: String, text: String) -> Boolean,
+    now: LocalDateTime,
+    onPlan: (List<String>) -> Unit = {},
+    onRan: (tool: YaadTool, call: ToolCall, response: JsonObject) -> Unit = { _, _, _ -> },
+    extraRules: String = "",
+    maxSteps: Int = MAX_STEPS,
+    isOnline: () -> Boolean = { true },
+    onRetry: (AiError) -> Unit = {},
+    log: (String) -> Unit = {},
+    logArgs: Boolean = false,
+): Agent {
+    val runner = ToolRunner(agentTools(dayTools, tasks, notes, memory, onPlan), approve = approve, log = log, onRan = onRan)
+    val rules = agentRules(memory.facts.first()) + if (extraRules.isEmpty()) "" else "\n\n$extraRules"
+    val chat = chats.start(runner.declarations, now, rules)
+    return Agent(ToolChatBrain(chat), runner, maxSteps = maxSteps, isOnline = isOnline, onRetry = onRetry, log = log, logArgs = logArgs)
+}

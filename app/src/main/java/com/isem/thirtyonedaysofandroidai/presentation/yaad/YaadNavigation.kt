@@ -32,8 +32,10 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
+import com.androidengineers.agent_quickstart_android.config.QuickstartConfig
 import com.isem.thirtyonedaysofandroidai.domain.EMBEDDING_FILE_NAME
 import com.isem.thirtyonedaysofandroidai.domain.SET_REMINDER
+import com.isem.thirtyonedaysofandroidai.domain.VoiceRoute
 import kotlinx.serialization.Serializable
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -62,6 +64,8 @@ import java.io.File
 /** Day 20: the agent works towards a goal in steps; Memory lists what it remembers about the user. */
 @Serializable data object GoalsKey : NavKey
 @Serializable data object MemoryKey : NavKey
+
+@Serializable data object TalkKey : NavKey
 
 /**
  * Opens a note. If it is already on the stack (a note, its similar note, then the first note again),
@@ -162,6 +166,7 @@ fun YaadRoot(
                     onOpenAsk = { backStack.add(AskKey) },
                     onOpenAssistant = { backStack.add(AssistantKey) },
                     onOpenGoals = { backStack.add(GoalsKey) },
+                    onOpenTalk = { backStack.add(TalkKey) },
                 )
             }
             entry<GoalsKey> {
@@ -187,6 +192,54 @@ fun YaadRoot(
                     },
                     onDontAllow = { goalsViewModel.answer(allow = false) },
                 )
+            }
+            entry<TalkKey> {
+                val route = if (QuickstartConfig.isConfigured) VoiceRoute.AGORA else VoiceRoute.PHONE
+                val talkViewModel: TalkViewModel = koinViewModel { parametersOf(route) }
+                val talkState by talkViewModel.uiState.collectAsStateWithLifecycle()
+                val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+                    talkViewModel.onNotificationPermission(granted)
+                }
+                DisposableEffect(lifecycleOwner) {
+                    val observer = LifecycleEventObserver { _, event ->
+                        if (event == Lifecycle.Event.ON_STOP && activity?.isChangingConfigurations != true) talkViewModel.endSession()
+                    }
+                    lifecycleOwner.lifecycle.addObserver(observer)
+                    onDispose {
+                        lifecycleOwner.lifecycle.removeObserver(observer)
+                        if (activity?.isChangingConfigurations != true) talkViewModel.endSession()
+                    }
+                }
+                val resources = context.resources
+                val talkScreen: @Composable (VoiceSession?, VoiceActions?) -> Unit = { session, actions ->
+                    TalkScreen(
+                        state = talkState,
+                        route = route,
+                        onBack = { backStack.removeLastOrNull() },
+                        onOpenTasks = { backStack.add(TasksKey) },
+                        onAgree = talkViewModel::agree,
+                        onAllow = {
+                            if (talkState.pending?.tool == SET_REMINDER && needsNotificationPermission(context)) {
+                                askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            }
+                            talkViewModel.answer(allow = true)
+                        },
+                        onDontAllow = { talkViewModel.answer(allow = false) },
+                        talk = {
+                            TalkButton(
+                                reply = { heard -> spoken(resources, talkViewModel.reply(heard)) },
+                                onFirstSound = talkViewModel::onFirstSound,
+                            )
+                        },
+                        voice = session,
+                        voiceActions = actions,
+                    )
+                }
+                if (route == VoiceRoute.AGORA) {
+                    VoiceScreen(onChannel = talkViewModel::onChannel) { session, actions -> talkScreen(session, actions) }
+                } else {
+                    talkScreen(null, null)
+                }
             }
             entry<MemoryKey> {
                 val memoryViewModel: MemoryViewModel = koinViewModel()

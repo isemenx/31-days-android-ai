@@ -110,6 +110,7 @@ fun NotesScreen(
     onOpenAsk: () -> Unit = {},
     onOpenAssistant: () -> Unit = {},
     onOpenGoals: () -> Unit = {},
+    onOpenTalk: () -> Unit = {},
 ) {
     val reading = state.step == YaadStep.Reading
     LazyColumn(
@@ -133,6 +134,11 @@ fun NotesScreen(
         item {
             TonalButton(onClick = onOpenGoals, icon = painterResource(R.drawable.ic_flag), modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.goals_open))
+            }
+        }
+        item {
+            TonalButton(onClick = onOpenTalk, icon = painterResource(R.drawable.ic_mic), modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.talk_open))
             }
         }
         item {

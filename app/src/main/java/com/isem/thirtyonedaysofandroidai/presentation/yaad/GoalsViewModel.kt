@@ -15,21 +15,17 @@ import com.isem.thirtyonedaysofandroidai.domain.Step
 import com.isem.thirtyonedaysofandroidai.domain.StopReason
 import com.isem.thirtyonedaysofandroidai.domain.TaskStore
 import com.isem.thirtyonedaysofandroidai.domain.TextEmbedder
-import com.isem.thirtyonedaysofandroidai.domain.ToolChatBrain
 import com.isem.thirtyonedaysofandroidai.domain.ToolChatFactory
-import com.isem.thirtyonedaysofandroidai.domain.ToolRunner
 import com.isem.thirtyonedaysofandroidai.domain.ToolStep
 import com.isem.thirtyonedaysofandroidai.domain.YaadTool
-import com.isem.thirtyonedaysofandroidai.domain.agentRules
-import com.isem.thirtyonedaysofandroidai.domain.agentTools
 import com.isem.thirtyonedaysofandroidai.domain.aiError
 import com.isem.thirtyonedaysofandroidai.domain.changeOf
+import com.isem.thirtyonedaysofandroidai.domain.newAgent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
@@ -123,20 +119,15 @@ class GoalsViewModel(
         val goal = state.draft.trim()
         _uiState.update { GoalsUiState(draft = it.draft, goal = goal, running = true, notificationsOff = it.notificationsOff) }
         job = viewModelScope.launch {
-            val tools = agentTools(dayTools, tasks, notes, memory, onPlan = { plan -> _uiState.update { it.copy(plan = plan) } })
-            val runner = ToolRunner(
-                tools,
-                approve = gate::ask,
-                log = log,
-                onRan = { tool, call, response ->
-                    changeOf(tool, call, response)?.let { change -> _uiState.update { it.copy(changes = it.changes + change) } }
-                },
-            )
             try {
-                val chat = chats.start(runner.declarations, now().withNano(0), agentRules(memory.facts.first()))
-                val agent = Agent(
-                    ToolChatBrain(chat),
-                    runner,
+                val agent = newAgent(
+                    dayTools, tasks, notes, memory, chats,
+                    approve = gate::ask,
+                    now = now().withNano(0),
+                    onPlan = { plan -> _uiState.update { it.copy(plan = plan) } },
+                    onRan = { tool, call, response ->
+                        changeOf(tool, call, response)?.let { change -> _uiState.update { it.copy(changes = it.changes + change) } }
+                    },
                     maxSteps = maxSteps,
                     isOnline = connectivity::isOnline,
                     onRetry = { error -> _uiState.update { it.copy(retrying = error) } },

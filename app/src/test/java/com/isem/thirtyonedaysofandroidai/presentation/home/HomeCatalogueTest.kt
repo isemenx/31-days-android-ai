@@ -34,7 +34,7 @@ class HomeCatalogueTest {
     @Test
     fun `groups follow the course site`() {
         assertThat(COURSE.map { it.total }).containsExactly(7, 7, 7, 7, 3)
-        assertThat(COURSE.map { it.done }).containsExactly(7, 7, 6, 0, 0)
+        assertThat(COURSE.map { it.done }).containsExactly(7, 7, 7, 0, 0)
     }
 
     @Test
@@ -48,20 +48,20 @@ class HomeCatalogueTest {
         val day7 = rows.single { 7 in it.days }
         assertThat(day7.tab).isNull()
         assertThat(day7.done).isTrue()
-        assertThat(DAYS_DONE).isEqualTo(20)
+        assertThat(DAYS_DONE).isEqualTo(21)
     }
 
     @Test
-    fun `newest day is Day 20 and the current group is Week 3`() {
-        assertThat(NEWEST.label).isEqualTo("20")
+    fun `newest day is Day 21 and the current group is Week 4`() {
+        assertThat(NEWEST.label).isEqualTo("21")
         assertThat(NEWEST.tab).isEqualTo(AppTab.YAAD)
-        assertThat(CURRENT_GROUP.name).isEqualTo(R.string.home_week_3)
+        assertThat(CURRENT_GROUP.name).isEqualTo(R.string.home_week_4)
     }
 
     @Test
     fun `future days are not done and open nothing`() {
-        val future = rows.filter { it.days.first > 20 }
-        assertThat(future.size).isEqualTo(11)
+        val future = rows.filter { it.days.first > 21 }
+        assertThat(future.size).isEqualTo(10)
         assertThat(future.any { it.done || it.tab != null }).isFalse()
     }
 
