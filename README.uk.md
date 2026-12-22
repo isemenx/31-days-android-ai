@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/banner.svg" alt="31 days Android + AI: один Android-застосунок, який щодня отримує нову функцію; Kotlin, Jetpack Compose, Gemini, Gemma і Firebase AI Logic; Тиждень 2 готовий, 14 з 31 днів" width="100%">
+  <img src="docs/images/banner.svg" alt="31 days Android + AI: один Android-застосунок, який щодня отримує нову функцію; Kotlin, Jetpack Compose, Gemini, Gemma і Firebase AI Logic; Тиждень 3 готовий, 21 з 31 днів" width="100%">
 </p>
 
 <p align="center">
@@ -16,11 +16,16 @@
   <img src="docs/images/week2.svg" alt="Тиждень 2, AI на самому телефоні: День 8 навіщо AI на телефоні, День 9 готовий AI на телефоні, День 10 власна модель, День 11 щоб модель вмістилася, День 12 доставити модель, День 13 стенд для вимірювань, День 14 гібридна маршрутизація й реліз" width="100%">
 </p>
 
+<p align="center">
+  <img src="docs/images/week3.svg" alt="Тиждень 3, агенти: День 15 AI, що бачить, День 16 зміст як числа, День 17 пошук за змістом, День 18 RAG, День 19 AI, що діє, День 20 агенти, День 21 голос і реліз" width="100%">
+</p>
+
 ## Зміст
 
 - [Що всередині](#що-всередині)
 - [Тиждень 1 по днях](#тиждень-1-по-днях)
 - [Тиждень 2 по днях](#тиждень-2-по-днях)
+- [Тиждень 3 по днях](#тиждень-3-по-днях)
 - [Архітектура](#архітектура)
 - [Як запустити](#як-запустити)
 - [Тести](#тести)
@@ -44,6 +49,7 @@
 | **Model setup** | 12 | Завантажує модель на 2.6 ГБ у фоні через WorkManager, докачує після обриву мережі й перевіряє SHA-256 | Доставка моделі |
 | **Harness** | 13 | Міряє телефон і хмару однаково: cold start, перший токен, швидкість і загальний час на задачу, з експортом у CSV | Вимірювання inference |
 | **Routing** | 14 | Направляє кожен запит на телефон або в хмару за виміряними правилами, підписує, де і чому відповідь працювала, і ніколи не шле приватний текст у хмару | Гібридна маршрутизація |
+| **Yaad** | 15–21 | Асистент для нотаток: перетворює фото на нотатку, яку ви перевіряєте, шукає нотатки за змістом на телефоні, відповідає з цитатами, які сам перевіряє, додає задачі й нагадування лише після тапу Allow, виконує ціль крок за кроком і говорить уголос | Мультимодальний вхід, embeddings, RAG, function calling, агенти, голос |
 
 ## Тиждень 1 по днях
 
@@ -195,6 +201,89 @@ Cold start телефона — 2,208–3,469 мс; на LTE і в режимі 
 
 Дві мітки мене здивували, і я їх змінив: на мобільних даних з Wi-Fi only спершу писало «cloud is off in settings», ніби вибрано Never, а приватний текст, задовгий для телефона, казав «the cloud isn't available» і пропонував кнопку Settings, яка нічим не допомогла б.
 
+## Тиждень 3 по днях
+
+Дні 15–21 будують одного асистента, Yaad, над базою нотаток. Він перетворює фото на нотатку (День 15), перетворює текст на числа просто на телефоні (День 16), шукає за змістом (День 17), відповідає з нотаток з цитатами, які перевіряє код (День 18), викликає інструменти, як-от задачі й нагадування, лише після тапу (День 19), виконує ціль крок за кроком (День 20) і нарешті говорить (День 21). Правило всього тижня: модель пропонує, код перевіряє, і без вашого тапу нічого не змінюється.
+
+<table>
+<tr>
+<td width="33%" valign="top">
+<img src="docs/images/day15-sees.png" alt="Екран Review у Yaad: чек із магазину, прочитаний у нотатку, сума 300.13 і кожен рядок чека в тексті" width="100%">
+<h3>День 15 · AI, що бачить</h3>
+Gemini читає фото в нотатку за JSON-схемою, а ви перевіряєте її перед збереженням. Чек, рукопис і афіша: 18 з 18 полів правильно. На 384 px модель прочитала дату, що просвічувала з іншого боку паперу; 1024 px — найменший розмір, який читає правильно.
+</td>
+<td width="33%" valign="top">
+<img src="docs/images/day16-meaning.png" alt="Meaning lab: Dentist at 5 on Friday і Doctor visit this week дають 0.85 при межі 0.82" width="100%">
+<h3>День 16 · Зміст як числа</h3>
+EmbeddingGemma на телефоні перетворює текст на 768 чисел. «Dentist at 5 on Friday» і «Doctor visit this week» дають 0.85 без жодного спільного слова; 13 тестових пар задали межу 0.82. «Pay the rent» і «Don't pay the rent» дають 0.94.
+</td>
+<td width="33%" valign="top">
+<img src="docs/images/day17-search.png" alt="Пошук у режимі Both: documents for going abroad першим знаходить Passport renewal, meaning 0.66 і 0 спільних слів" width="100%">
+<h3>День 17 · Пошук за змістом</h3>
+Нотатки поділені на фрагменти, вектори в Room, пошук за словами й за змістом поєднаний. На 10 власних питаннях Recall@5 — 9 з 10 за словами і 10 з 10 за змістом, 78–137 мс на пошук, у режимі польоту.
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+<img src="docs/images/day18-ask.png" alt="Ask your notes: How much is the car insurance and when is it due? з відповіддю і двома цитатами з нотатки Car insurance" width="100%">
+<h3>День 18 · RAG</h3>
+Телефон знаходить фрагменти, Gemini відповідає лише з них, а код перевіряє кожну цитату. З власною межею 0.68: 5 з 5 правильних відповідей, 4 з 5 правильних відмов. Нічого близького — нічого не надсилається.
+</td>
+<td width="33%" valign="top">
+<img src="docs/images/day19-assistant.png" alt="Assistant: Add a task to buy a gift for Anastasia і картка Allow з кнопками Don't allow та Allow" width="100%">
+<h3>День 19 · AI, що діє</h3>
+Gemini викликає три інструменти: пошук нотаток, нову задачу, нагадування. Код перевіряє кожен виклик, а зміна чекає на Allow. Одне речення в описі інструмента підняло фінальну перевірку з 9 з 10 до 10 з 10.
+</td>
+<td width="33%" valign="top">
+<img src="docs/images/day20-goals.png" alt="Goals: план, стрічка кроків, підсумок і What really changed, який записує код" width="100%">
+<h3>День 20 · Агенти</h3>
+Даєте ціль, агент планує й викликає інструменти в циклі з чотирма гальмами: 8 кроків, 40 000 токенів, той самий виклик утретє і Stop. «What really changed» пише код, а не модель, і він щоразу збігався зі списком задач.
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+<img src="docs/images/day21-talk.png" alt="Talk to Yaad: Remind me to pay my building maintenance bill tomorrow at nine і картка Allow для нагадування" width="100%">
+<h3>День 21 · Голос і реліз</h3>
+Розмова з Yaad через Agora: агент працює в хмарі, а інструменти й картка Allow лишаються на телефоні. 10 з 10 запитів почуто й виконано, перший звук через 1,9 с (медіана; 1,8 с з фоновим шумом).
+</td>
+<td width="33%" valign="top">
+<a href="https://lnkd.in/p/dZ7Ak8F9"><img src="docs/images/week3-video.png" alt="Відтворити 45-секундне відео Тижня 3: фото рахунку, питання голосом і тап Allow на нагадуванні" width="100%"></a>
+<h3>Відео Тижня 3</h3>
+45 секунд: фото рахунку стає нотаткою, питання голосом знаходить її на телефоні, а нагадування голосом чекає на тап. <a href="https://lnkd.in/p/dZ7Ak8F9">Дивитися на LinkedIn</a>.
+</td>
+</tr>
+</table>
+
+### День 21: як працює голос
+
+<p align="center">
+  <img src="docs/images/day21-voice.svg" alt="Схема Дня 21: ваш голос іде до голосового агента Agora (розпізнавання мовлення, мовна модель, синтез мовлення, черговість реплік). Коли йому потрібен інструмент, phone_tools.py на вашому сервері тримає виклик, доки PhoneBridge і ToolRunner на телефоні його не перевірять, не попросять тап Allow і не виконають. Телефон здається через 50 секунд, сервер через 55, Agora через 60." width="100%">
+</p>
+
+Голосовий агент працює в хмарі Agora, а нотатки, задачі й нагадування лежать на телефоні. Тому посередині стоїть маленький сервер на Python: Agora надсилає йому виклик інструмента, телефон питає про роботу через long polling, виконує виклик через `ToolRunner` Дня 19 з тими самими перевірками й тією самою карткою Allow і повертає результат. Кожен шар чекає менше, ніж той, що його викликав, тож після того, як агент перестав чекати, нічого не виконується. Сказане вголос «так» ніколи не підтверджує зміну: лише тап.
+
+Без голосового сервера Talk переходить на коротку версію: власне розпізнавання мовлення Android і TextToSpeech навколо агента Дня 20.
+
+Фінальна перевірка на Pixel 8 Pro, англійською, п'ять запитів (два питання про нотатки, дві зміни, одне, чого Yaad не вміє), спершу в тиші, потім із фоновою розмовою. Перший звук рахую від моменту, коли Agora почула кінець моєї фрази.
+
+| Запит | Тиша: почув / правильно / перший звук | Фоновий шум: почув / правильно / перший звук |
+|---|---|---|
+| When is my internet bill due? | ✓ / ✓ / 1,9 с (відповідь о 4,8 с) | ✓ / ✓ / 1,9 с (відповідь о 4,0 с) |
+| What do I have to do for the car service? | ✓ / ✓ / 1,9 с | ✓ / ✓ / 2,1 с |
+| Add a task to buy batteries, потім Allow | ✓ / ✓ / 1,8 с | ✓ / ✓ / 1,8 с |
+| Remind me to call mum tomorrow at 10, потім Allow | ✓ / ✓ / 2,0 с | ✓ / ✓ / 1,7 с |
+| Book me a flight to Goa | ✓ / ✓ (сказав, що не вміє) / 1,3 с | ✓ / ✓ / 1,4 с |
+
+Першим зламалося розпізнавання: у шумі агент сприйняв чужу розмову за мою репліку й відповів на неї, тож один раз я перезапустив сесію. Пошук на телефоні займав 0,3–1,2 с, зміна — 2,3–7,5 с, здебільшого це мій тап.
+
+Що я змінив після випробувань:
+
+- **Як я це ламав.** Перебивання працює. Без тапу протягом хвилини телефон відповів через 50,3 с, і агент сказав, що нічого не змінено. Після Don't allow агент сказав, що задачу не додано. Коли я зупинив сервер посеред розмови, телефон повторював запит кожні 2 с, а агент сказав, що не може перевірити нотатки.
+- **Модель.** Стандартна для Agora `gpt-4o-mini` інколи казала «I'm sorry, but I can't help with that» ще до відповіді інструмента. Без власного ключа OpenAI Agora пропонує чотири моделі; `gpt-4.1-mini` цього не робить, але радила поставити нагадування в календарі, доки в промпті не з'явилося, що вона вміє ставити нагадування сама.
+- **Рядок із промпту курсу** «Before createTask or setReminder, say Please tap Allow» змушував модель сказати цю фразу й не викликати інструмент. Тепер вона одразу викликає інструмент і каже фразу, поки чекає.
+- **Два виправлення в коді.** Друга сесія quickstart падала з `INVALID_TOKEN`, доки його disconnect не почав звільняти RTM-клієнт. Запис, підтверджений в останню мить перед тим, як агент перестав чекати, повідомлявся як «нічого не змінено»; тепер агент чує, що сталося насправді.
+- **Мова.** Англійське питання не знаходить за змістом нотатку, написану українською; нотатці знадобилася англійська назва.
+
 ## Архітектура
 
 <p align="center">
@@ -203,11 +292,11 @@ Cold start телефона — 2,208–3,469 мс; на LTE і в режимі 
 
 - **Clean Architecture, пакети за шарами.** `domain/` — чистий Kotlin без імпортів Android чи Firebase; `presentation/` і `data/` залежать від нього і ніколи одне від одного. Обидва бачить лише `di/`.
 - **Розділення Root / Screen.** `XxxRoot` бере ViewModel з Koin і збирає `uiState`; `XxxScreen` не має стану, тож на нього спираються previews і тести. Стан — один `MutableStateFlow<XxxUiState>` на екран.
-- **Без бібліотеки навігації.** `MainActivity` містить рядок вкладок із прокруткою; кожна вкладка зберігає свій `rememberSaveable`-стан при перемиканні.
+- **Рядок вкладок і Navigation 3 всередині Yaad.** `MainActivity` містить рядок вкладок із прокруткою; кожна вкладка зберігає свій `rememberSaveable`-стан при перемиканні. Власні екрани (нотатки, пошук, питання, асистент, цілі, розмова) має лише вкладка Yaad, на Navigation 3.
 - **Gemini через Firebase AI Logic.** API-ключ живе у Firebase, а не в застосунку. App Check працює з debug provider у debug-збірці та з Play Integrity у release.
 - **Безпечні запити.** `toAiError()` перетворює кожен виняток Firebase на один із восьми `AiError`; `withRetry` повторює тимчасові (немає мережі, квота, зайнятий сервер, тайм-аут) до 3 разів з паузами й jitter.
 
-**Стек:** Kotlin 2.4 · Jetpack Compose (BOM 2026.02) з Material 3 · Firebase AI Logic (Firebase BOM 35.2) · LiteRT-LM 0.20 · ML Kit GenAI · WorkManager · DataStore · Koin 4.2 · Coroutines · AGP 9.5 · minSdk 26.
+**Стек:** Kotlin 2.4 · Jetpack Compose (BOM 2026.02) з Material 3 · Navigation 3 · Firebase AI Logic (Firebase BOM 35.2) · LiteRT-LM 0.20 (Gemma, EmbeddingGemma) · ML Kit GenAI · Room · WorkManager · DataStore · Agora RTC і RTM · Koin 4.2 · Coroutines · AGP 9.5 · minSdk 28.
 
 ## Як запустити
 
@@ -225,9 +314,33 @@ Cold start телефона — 2,208–3,469 мс; на LTE і в режимі 
 
 Назва моделі — `MODEL_NAME` у `app/src/main/java/com/isem/thirtyonedaysofandroidai/data/FirebaseGeminiClient.kt`.
 
+**Моделі на телефоні.** Вкладка Model setup завантажує Gemma 4 E2B для вкладок Local LLM, Bench, Harness і Routing. Пошуку в Yaad потрібна EmbeddingGemma (`embeddinggemma-2-text-270m.litertlm`, 165 МБ, з Hugging Face `litert-community/embeddinggemma-2-text-270m-litert-lm`); її треба покласти вручну, після першого запуску застосунку:
+
+```bash
+adb push embeddinggemma-2-text-270m.litertlm /sdcard/Android/data/com.isem.thirtyonedaysofandroidai/files/
+```
+
+**Голосовий сервер (День 21, необов'язково).** Без нього Talk використовує власне мовлення телефона. Для версії з Agora потрібні акаунт Agora, її CLI, Python 3.10+ і `cloudflared`:
+
+1. Створіть сервер поруч із цим репозиторієм: `agora login`, потім `agora init my-voice-agent --template android`. Ключі Agora він запише в `my-voice-agent/server/.env.local`; цей файл ніколи не комітьте.
+2. Додайте міст до телефона: `server/app/phone_tools.py` (код курсу) і його п'ять рядків в `agora_client.py`, `main.py` і `routes.py`.
+3. Запустіть сервер (`server/run.sh`) і тунель (`server/tunnel.sh --provider cloudflare`). Адресу тунелю впишіть у `.env.local` як `PUBLIC_BASE_URL` і в `local.properties` цього репозиторію як `QUICKSTART_SERVER_URL`, потім перезберіть застосунок. Швидкий тунель щоразу отримує нову адресу.
+
+Перші 300 хвилин Agora безкоштовні, далі $0.10 за хвилину, тож завершуйте кожну сесію.
+
+**Локальні файли, яких немає в git:**
+
+| Шлях | Що це | Як отримати |
+|---|---|---|
+| `app/google-services.json` | Ваша конфігурація Firebase | Консоль Firebase, крок 3 вище |
+| `local.properties` | `sdk.dir` і `QUICKSTART_SERVER_URL` для версії Talk з Agora | `sdk.dir` пише Android Studio; адресу тунелю додайте самі |
+| `.kotlin/` | Кеш Kotlin Gradle plugin | Створюється під час збірки; можна видаляти |
+| `../my-voice-agent/` | Голосовий сервер Agora з секретним `.env.local` | `agora init`, див. вище |
+| `screenshots/`, `promts/` | Мої записи екрана й промпти курсу, по теці на день | Для збірки й запуску не потрібні |
+
 ## Тести
 
-JVM юніт-тести: JUnit 5, AssertK, `kotlinx-coroutines-test`, fakes замість mocks. Вони покривають чисті правила (sampling, парсери, перевірки квізу, повтори, чи вміщається модель, стан завантаження, розрахунки harness, роутер) і кожну ViewModel.
+JVM юніт-тести: JUnit 5, AssertK, `kotlinx-coroutines-test`, fakes замість mocks. Вони покривають чисті правила (sampling, парсери, перевірки квізу, повтори, чи вміщається модель, стан завантаження, розрахунки harness, роутер, перевірки нотаток, схожість, поділ на фрагменти й поєднання пошуку, перевірку цитат, інструменти й підтвердження, цикл агента, голосовий міст) і кожну ViewModel.
 
 ```bash
 ./gradlew :app:testDebugUnitTest
@@ -240,11 +353,15 @@ JVM юніт-тести: JUnit 5, AssertK, `kotlinx-coroutines-test`, fakes за
 ```text
 app/src/main/java/com/isem/thirtyonedaysofandroidai/
 ├── domain/        чистий Kotlin: GeminiClient, Sampler, RoastParser, Interview, Quiz, Safe (AiError, withRetry),
-│                  Device, Summary, LocalChat, Bench, ModelSlot, ModelDownload, Harness, Router
+│                  Device, Summary, LocalChat, Bench, ModelSlot, ModelDownload, Harness, Router,
+│                  Yaad, Meaning, Search, Ask, Tools, Agent, Voice
 ├── data/          Firebase AI Logic (FirebaseGeminiClient, Prompts, Safe: toAiError, safeModel), ML Kit GenAI
-│                  (Device, Summary), LiteRT-LM (LocalLlm), WorkManager (ModelDownload), DataStore (Router)
-├── presentation/  MainActivity, пакет на кожну вкладку, спільні компоненти, share, тема
+│                  (Device, Summary), LiteRT-LM (LocalLlm, LiteRtEmbedder), WorkManager (ModelDownload, IndexWorker,
+│                  ReminderWorker), DataStore, Room (нотатки, індекс, задачі), PhoneBridge (Voice)
+├── presentation/  MainActivity, пакет на кожну вкладку (екрани Yaad на Navigation 3), спільні компоненти, share, тема
 └── di/            модулі Koin
+app/src/main/java/com/androidengineers/agent_quickstart_android/
+                   Android quickstart від Agora, скопійований, як просить курс (MIT, див. NOTICE)
 app/src/debug/     App Check debug provider, debug-перемикач назви моделі
 app/src/release/   Play Integrity provider
 docs/images/       ілюстрації цього README

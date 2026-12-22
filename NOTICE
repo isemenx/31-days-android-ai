@@ -10,3 +10,32 @@ In the source they are marked "from the course" or "the course's"; they include
 data/Interview.kt, data/Quiz.kt, domain/Quiz.kt, the course parts of
 data/Safe.kt and domain/Safe.kt, and the course's error messages in
 res/values/strings.xml.
+
+Agora's Android quickstart: the package
+app/src/main/java/com/androidengineers/agent_quickstart_android/ is copied from
+Agora's Conversational AI quickstart for Android (made with
+`agora init --template android`), as the course asks on Day 21. Two lines were
+changed: QuickstartConfig imports this app's BuildConfig, and the session
+manager releases the RTM client when a session ends. It is under its own
+license:
+
+The MIT License (MIT)
+
+Copyright (c) 2026 AgoraIO-Conversational-AI
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 700" width="1280" height="700" role="img" aria-labelledby="t d"><title id="t">Day 21: Yaad gets a voice</title><desc id="d">The voice agent runs in Agora's cloud: speech to text, a language model that picks a tool, text to speech and turn-taking. When it needs a tool, the call goes to phone_tools.py on your server, which holds it until the phone answers; PhoneBridge and ToolRunner on the phone check the call, ask you to tap Allow and run the Day 19 tools. The phone gives up after 50 seconds, the server after 55, Agora after 60.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="1" y="1" width="1278" height="698" rx="20" fill="#FBF7EE" stroke="#D7DBD0" stroke-width="2"/>
+<text x="48" y="66" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="30" font-weight="800" fill="#073042">Yaad gets a voice</text>
+<text x="48" y="98" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="18" fill="#5C6458">Day 21 · The agent lives in the cloud. The tools and the Allow button stay on the phone.</text>
+<text x="48" y="148" font-family="ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace" font-size="15" font-weight="700" letter-spacing="1.5" fill="#073042">YOUR PHONE</text>
+<text x="520" y="148" font-family="ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace" font-size="15" font-weight="700" letter-spacing="1.5" fill="#073042">YOUR SERVER</text>
+<text x="880" y="148" font-family="ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace" font-size="15" font-weight="700" letter-spacing="1.5" fill="#073042">AGORA'S CLOUD</text>
+<rect x="48" y="168" width="360" height="80" rx="12" fill="#FFFFFF" stroke="#5C6458" stroke-width="2.5"/>
+<text x="68" y="200" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="19" font-weight="800" fill="#073042">You talk, you listen</text>
+<text x="68" y="226" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="15" fill="#5C6458">interrupt it any time</text>
+<rect x="48" y="272" width="360" height="72" rx="12" fill="#FBEFD9" stroke="#B3541E" stroke-width="2.5"/>
+<text x="68" y="304" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="19" font-weight="800" fill="#B3541E">You tap Allow</text>
+<text x="68" y="330" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="15" fill="#5C6458">never a spoken yes</text>
+<rect x="48" y="368" width="360" height="130" rx="12" fill="#EAF3EC" stroke="#157447" stroke-width="2.5"/>
+<text x="68" y="400" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="19" font-weight="800" fill="#157447">PhoneBridge + ToolRunner</text>
+<text x="68" y="426" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="15" fill="#5C6458">checks the call, asks you</text>
+<text x="68" y="448" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="15" fill="#5C6458">runs your Day 19 tools</text>
+<text x="68" y="470" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="15" fill="#5C6458">notes, tasks, reminders</text>
+<rect x="880" y="168" width="352" height="170" rx="12" fill="#E6EAFB" stroke="#2747D4" stroke-width="2.5"/>
+<text x="900" y="200" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="19" font-weight="800" fill="#2747D4">Voice agent</text>
+<text x="900" y="226" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="15" fill="#5C6458">1 · speech to text</text>
+<text x="900" y="248" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="15" fill="#5C6458">2 · language model picks a tool</text>
+<text x="900" y="270" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="15" fill="#5C6458">3 · text to speech</text>
+<text x="900" y="292" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="15" fill="#5C6458">and takes turns with you</text>
+<rect x="880" y="388" width="352" height="80" rx="12" fill="#E6EAFB" stroke="#2747D4" stroke-width="2.5"/>
+<text x="900" y="420" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="19" font-weight="800" fill="#2747D4">Tool call</text>
+<text x="900" y="446" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="15" fill="#5C6458">setReminder("Pay the bill", …)</text>
+<rect x="520" y="368" width="260" height="130" rx="12" fill="#073042"/>
+<text x="540" y="400" font-family="ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace" font-size="18" font-weight="700" fill="#FBF7EE">phone_tools.py</text>
+<text x="540" y="428" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="15" fill="#C9D6E2">holds the call</text>
+<text x="540" y="450" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="15" fill="#C9D6E2">until the phone</text>
+<text x="540" y="472" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="15" fill="#C9D6E2">has answered</text>
+<line x1="418" y1="196" x2="868" y2="196" stroke="#157447" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="643" y="186" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#157447">your voice</text>
+<line x1="868" y1="226" x2="418" y2="226" stroke="#157447" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="643" y="250" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#157447">spoken answer</text>
+<line x1="1056" y1="342" x2="1056" y2="380" stroke="#073042" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="1068" y="366" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#073042">needs a tool</text>
+<line x1="868" y1="414" x2="790" y2="414" stroke="#073042" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="790" y1="446" x2="868" y2="446" stroke="#157447" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="829" y="470" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#157447">result</text>
+<line x1="512" y1="414" x2="418" y2="414" stroke="#073042" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="418" y1="446" x2="512" y2="446" stroke="#157447" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="465" y="470" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#157447">result</text>
+<text x="48" y="546" font-family="ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace" font-size="15" font-weight="700" letter-spacing="1.5" fill="#073042">WHO GIVES UP FIRST</text>
+<rect x="48" y="562" width="360" height="52" rx="12" fill="#EAF3EC" stroke="#157447" stroke-width="2.5"/><text x="68" y="595" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="18" font-weight="800" fill="#157447">Phone: 50 seconds</text>
+<rect x="520" y="562" width="260" height="52" rx="12" fill="#073042"/><text x="540" y="595" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="18" font-weight="800" fill="#FBF7EE">Server: 55 seconds</text>
+<rect x="880" y="562" width="352" height="52" rx="12" fill="#E6EAFB" stroke="#2747D4" stroke-width="2.5"/><text x="900" y="595" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="18" font-weight="800" fill="#2747D4">Agora: 60 seconds</text>
+<line x1="418" y1="588" x2="510" y2="588" stroke="#5C6458" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="790" y1="588" x2="870" y2="588" stroke="#5C6458" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="48" y="656" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" fill="#073042"><tspan font-weight="800">Nothing runs after the agent has stopped waiting.</tspan> Each layer gives up before the one that called it. Ask by voice, approve by tap.</text>
+</svg>
